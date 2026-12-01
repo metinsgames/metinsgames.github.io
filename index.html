@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>METINS GAME STUDIO — Mobil Oyun Stüdyosu</title>
+<meta name="description" content="METINS GAME STUDIO: Berber Patronu / Barber Boss, METINS FOOTBALL ve Fındık Zamanı oyunlarının bağımsız mobil oyun stüdyosu. Beta testine katılın, hata bildirin.">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="logo-64.png" type="image/png">
+<link rel="apple-touch-icon" href="logo-192.png">
+<meta property="og:title" content="METINS GAME STUDIO">
+<meta property="og:description" content="Bağımsız mobil oyun stüdyosu — Berber Patronu, METINS FOOTBALL, Fındık Zamanı.">
+<meta property="og:image" content="https://metinsgames.github.io/og-image.jpg">
+<meta property="og:type" content="website">
+<link rel="preload" as="image" href="hero-1920.jpg">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-page="home" data-title-tr="METINS GAME STUDIO — Mobil Oyun Stüdyosu" data-title-en="METINS GAME STUDIO — Mobile Game Studio">
+<header id="site-header"></header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <div class="kicker" data-i18n="hero.kicker">MOBİL OYUN STÜDYOSU</div>
+        <h1 data-i18n-html="hero.title">Oynaması keyifli, <span class="gold">emeği gerçek</span> mobil oyunlar.</h1>
+        <p class="lead" data-i18n="hero.text">METINS GAME STUDIO, Türkiye'den bağımsız bir mobil oyun stüdyosu.</p>
+        <div class="actions">
+          <a class="btn btn-gold" href="#oyunlar" data-i18n="hero.cta.games">Oyunlarımızı keşfet</a>
+          <a class="btn btn-ghost" href="beta.html" data-i18n="hero.cta.beta">Beta testine katıl</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong data-count="games">3</strong><span data-i18n="stats.games">oyun</span></div>
+          <div class="stat"><strong>15</strong><span data-i18n="stats.langs">dil desteği</span></div>
+          <div class="stat"><strong>14</strong><span data-i18n="stats.beta">günlük kapalı beta</span></div>
+          <div class="stat"><strong>▶</strong><span data-i18n="stats.platform">Android</span></div>
+        </div>
+      </div>
+      <img class="hero-logo" src="logo-512.jpg" width="512" height="512" alt="METINS GAME STUDIO logo">
+    </div>
+  </section>
+
+  <section class="wrap section" id="oyunlar">
+    <div class="section-head reveal"><h2 data-i18n="games.title">Oyunlarımız</h2><p data-i18n="games.text"></p></div>
+    <div class="grid" id="games-grid"></div>
+  </section>
+
+  <div class="wrap rule"></div>
+
+  <section class="wrap section" id="gelistirme">
+    <div class="section-head reveal"><h2 data-i18n="dev.title">Geliştirilmekte olan oyunlar</h2><p data-i18n="dev.text"></p></div>
+    <div class="dev-list" id="dev-list"></div>
+  </section>
+
+  <section class="wrap section" id="beta">
+    <div class="cta reveal">
+      <div><h2 data-i18n="beta.cta.title">Oyunlarımızı herkesten önce oyna</h2><p data-i18n="beta.cta.text"></p></div>
+      <a class="btn btn-gold" href="beta.html" data-i18n="beta.cta.button">Beta testine katıl</a>
+    </div>
+  </section>
+
+  <section class="wrap section" id="guncellemeler">
+    <div class="section-head reveal"><h2 data-i18n="updates.title">Son güncellemeler</h2></div>
+    <div class="updates" id="updates-list"></div>
+  </section>
+
+  <section class="wrap section" id="iletisim">
+    <div class="split">
+      <div class="box yt reveal">
+        <h2 data-i18n="yt.title">YouTube'da bizi izle</h2>
+        <p data-i18n="yt.text"></p>
+        <a class="btn btn-ghost" data-href="youtube" href="https://www.youtube.com/@metinss" target="_blank" rel="noopener">▶ <span data-i18n="yt.button">YouTube kanalına git</span></a>
+      </div>
+      <div class="box reveal">
+        <h2 data-i18n="contact.title">Destek ve iletişim</h2>
+        <p data-i18n="contact.text"></p>
+        <div class="actions">
+          <a class="btn btn-gold" data-href="bug" href="destek.html" target="_blank" rel="noopener" data-i18n="contact.bug">Hata bildir</a>
+          <a class="btn btn-ghost" href="destek.html#sss" data-i18n="contact.faq">Sık sorulan sorular</a>
+          <a class="btn btn-ghost" data-href="mail" href="mailto:catalbas123@gmail.com" data-i18n="contact.mail">E-posta gönder</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

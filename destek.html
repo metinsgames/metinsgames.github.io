@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destek — METINS GAME STUDIO</title>
+<meta name="description" content="METINS GAME STUDIO destek: sık sorulan sorular, oyun bazında hata bildirme formu ve iletişim.">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="logo-64.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-page="support" data-title-tr="Destek — METINS GAME STUDIO" data-title-en="Support — METINS GAME STUDIO">
+<header id="site-header"></header>
+<main id="main">
+  <section class="page-head"><div class="wrap">
+    <h1 data-i18n="support.title">Destek</h1>
+    <p data-i18n="support.lead"></p>
+  </div></section>
+
+  <section class="wrap section" id="sss">
+    <h2 class="reveal" data-i18n="support.faq.title">Sık sorulan sorular</h2>
+    <div class="reveal">
+      <details><summary data-i18n="faq.q1"></summary><p data-i18n="faq.a1"></p></details>
+      <details><summary data-i18n="faq.q2"></summary><p data-i18n="faq.a2"></p></details>
+      <details><summary data-i18n="faq.q3"></summary><p data-i18n="faq.a3"></p></details>
+      <details><summary data-i18n="faq.q4"></summary><p data-i18n="faq.a4"></p></details>
+      <details><summary data-i18n="faq.q5"></summary><p data-i18n="faq.a5"></p></details>
+      <details><summary data-i18n="faq.q6"></summary><p data-i18n="faq.a6"></p></details>
+      <details><summary data-i18n="faq.q7"></summary><p data-i18n="faq.a7"></p></details>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="split">
+      <div class="box reveal">
+        <h2 data-i18n="support.bug.title">Hata bildirme formu</h2>
+        <p data-i18n="support.bug.text"></p>
+        <p><strong data-i18n="support.bug.per">Oyuna göre hata bildir:</strong></p>
+        <div class="chips" id="bug-per-game"></div>
+      </div>
+      <div class="box reveal" id="iletisim">
+        <h2 data-i18n="support.contact.title">İletişim</h2>
+        <p data-i18n="support.contact.text"></p>
+        <a class="btn btn-ghost" data-href="mail" href="mailto:catalbas123@gmail.com">✉ <span data-text="email">catalbas123@gmail.com</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="hata-formu">
+    <div class="form-tools">
+      <div><h2 data-i18n="support.bug.title">Hata bildirme formu</h2><p data-i18n="beta.form.privacy"></p></div>
+      <a class="btn btn-gold" data-href="bug-form" href="https://docs.google.com/forms/d/e/1FAIpQLScSHY6TFzUMudgkXw-Ria-rglKalY4-ngtVfOJLcETPYFKX0A/viewform" target="_blank" rel="noopener" data-i18n="beta.form.open">Formu yeni sekmede aç</a>
+    </div>
+    <div class="form-wrap"><iframe data-embed="bug" title="Bug report" loading="lazy" src="https://docs.google.com/forms/d/e/1FAIpQLScSHY6TFzUMudgkXw-Ria-rglKalY4-ngtVfOJLcETPYFKX0A/viewform?embedded=true"></iframe></div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>
