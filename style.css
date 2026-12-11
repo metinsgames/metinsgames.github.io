@@ -328,3 +328,33 @@ details p { margin: 10px 0 0; color: #c9ced8; }
 .hero2 .lead { max-width: 30ch; line-height: 1.4; }
 .gcard .more { margin-top: auto; padding-top: 6px; }
 .band { margin-top: 8px; }
+
+/* ===== v3 "pro": quieter, more restrained (no glow, no italics, calmer green) ===== */
+:root { --accent: #34c759; --accent-ink: #04140a; --bg: #0a0d0b; --line: #1c2620; }
+body { background: var(--bg); letter-spacing: 0; }
+.btn-gold { background: var(--accent); box-shadow: none; }
+.btn-gold:hover { filter: brightness(1.06); }
+.hero2 { background: #0a0d0b; border-bottom: 1px solid var(--line); }
+.hero2::before { display: none; }
+.hero2-art { filter: brightness(.5) saturate(.85); }
+.hero2-in { min-height: 400px; }
+.hero2 h1 { font-style: normal; font-weight: 800; letter-spacing: -.02em; text-transform: none; font-size: clamp(2.4rem, 5.2vw, 3.9rem); line-height: 1.05; }
+.hero2 h1 span { text-shadow: none; color: #fff; opacity: .62; font-weight: 700; }
+.hero2 .lead { color: #c9d1cc; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
+.hero2 .btn { border-radius: 10px; padding: 12px 22px; font-size: 1rem; }
+.head-cta .btn { border-radius: 10px; }
+.featured { background: rgba(10,13,11,.82); border: 1px solid var(--line); box-shadow: none; }
+.title-lines { justify-content: flex-start; margin-bottom: 26px; }
+.title-lines::before, .title-lines::after { display: none; }
+.title-lines h2 { font-size: clamp(1.6rem, 2.6vw, 2rem); }
+.gcard { background: #101512; border: 1px solid var(--line); box-shadow: none; border-radius: 16px; transition: border-color .15s; }
+.gcard:hover { border-color: #2f4a39; }
+.gcard-icon { width: 128px; height: 128px; border-radius: 26px; border: 1px solid #ffffff1f; box-shadow: none; }
+.gcard h3 { font-size: 1.3rem; }
+.gcard p { color: #b9c3bd; font-size: .95rem; }
+.store em { background: #1f2a23; color: #cfe9d6; border: 1px solid #2f4a39; }
+.band { background: #0d110f; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band-item svg { width: 40px; height: 40px; filter: none; }
+.band-item p { color: #aab5ae; }
+.foot-sep { background: var(--line); width: 1px; }
+.nav a[aria-current="page"]::after { height: 2px; }
