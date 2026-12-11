@@ -5,7 +5,9 @@
  */
 window.SITE = {
   email: 'catalbas123@gmail.com',
-  youtube: 'https://www.youtube.com/@metinss',
+  youtube: 'https://www.youtube.com/@metinss',   // checked 2026-12-11: channel exists
+  instagram: 'https://www.instagram.com/metinscatalbas/',   // given by the owner 2026-12-11
+  tiktok: 'https://www.tiktok.com/@metinscatalbas',          // given by the owner 2026-12-11
   betaForm: 'https://docs.google.com/forms/d/e/1FAIpQLSeLrBzGQjFXWQXkxqECdKO_pVXByfn0F7JLkeraVrV3p0pWPA/viewform',
   betaGameEntry: 'entry.1149375620',
   bugForm: 'https://docs.google.com/forms/d/e/1FAIpQLScSHY6TFzUMudgkXw-Ria-rglKalY4-ngtVfOJLcETPYFKX0A/viewform',
@@ -27,8 +29,8 @@ window.GAMES = [
     progress: { tr: 'Sürüm 0.2.0 hazır; Google Play kapalı beta testi için test kullanıcıları aranıyor.', en: 'Version 0.2.0 is ready; looking for testers for the Google Play closed beta.' },
     genre: { tr: 'Berber işletme simülasyonu', en: 'Barbershop management sim' },
     icon: 'bb-icon.png',
-    card: { tr: 'bb-feature-tr.jpg', en: 'bb-feature-en.jpg' },
-    hero: { tr: 'bb-feature-tr.jpg', en: 'bb-feature-en.jpg' },
+    card: { tr: 'bb-card-tr.jpg', en: 'bb-card-en.jpg' },   // gameplay area cropped from the store feature graphic
+    hero: { tr: 'bb-card-tr.jpg', en: 'bb-card-en.jpg' },
     tagline: {
       tr: 'Mahalle berberini büyüt, ekibini kur, Berber İmparatorluğu\'na yüksel!',
       en: 'Run a tiny barbershop, hire a crew and grow it into a Barber Empire!'
@@ -64,7 +66,7 @@ window.GAMES = [
     ],
     playUrl: null,
     website: null,
-    privacyUrl: 'https://catalbas123-web.github.io/barberboss-privacy/',
+    privacyUrl: 'barberboss-privacy/',   // moved into the main site (same text as the Google Play beta policy)
     termsUrl: 'kosullar.html',
     supportUrl: null
   },
@@ -130,6 +132,7 @@ window.GAMES = [
     genre: { tr: 'Fındık hasadı ve çiftlik simülasyonu', en: 'Hazelnut harvest and farm sim' },
     icon: 'fz-icon.jpg',
     card: { tr: 'fz-art.jpg', en: 'fz-art.jpg' },
+    cardNote: { tr: 'Tanıtım görseli · oyun içi görüntüler yakında', en: 'Promo art · in-game screenshots coming soon' },
     hero: { tr: 'fz-art.jpg', en: 'fz-art.jpg' },
     tagline: {
       tr: 'Karadeniz\'de bir yamaç köyü, dededen kalan bir fındık bahçesi ve 30 günlük hasat sezonu.',

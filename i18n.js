@@ -1,6 +1,15 @@
 /* Interface texts. Turkish is the default language, English the alternative. */
 window.I18N = {
   tr: {
+    'nav.contact': 'İletişim', 'nav.ourGames': 'Oyunlarımız', 'nav.about': 'Hakkımızda', 'card.noShots': 'Oyun içi ekran görüntüleri yakında.',
+    'hero2.text': 'Eğlenceli, kaliteli ve özgün mobil oyunlar geliştiriyoruz.', 'hero2.cta': 'Oyunlarımızı Keşfet', 'hero2.featured': 'ÖNE ÇIKAN OYUN',
+    'b1.t': 'Özgün Oyunlar', 'b1.d': 'Kendimize ait, kaliteli oyunlar', 'b2.t': 'Sürekli Gelişim', 'b2.d': 'Oyunlarımızı düzenli güncelliyoruz', 'b3.t': 'Oyuncu Odaklı', 'b3.d': 'Geri bildirimlerinizi önemsiyoruz', 'card.soon': 'Yakında', 'card.details': 'Detaylar', 'card.icon': 'uygulama ikonu',
+    'footer.support': 'Oyuncu Desteği', 'footer.privacy1': 'Gizlilik Politikası', 'footer.terms1': 'Kullanım Koşulları', 'footer.follow': 'Bizi takip et', 'footer.soon': 'yakında',
+    'home.title': 'Sade, eğlenceli ve <span class="gold">özenle yapılmış</span> mobil oyunlar.',
+    'home.text': 'METINS GAME STUDIO, Türkiye\'den bağımsız bir mobil oyun stüdyosu. Oyunlarımızı kendimiz tasarlıyor, oyuncu geri bildirimiyle geliştiriyoruz.',
+    'v1.t': 'Özgün oyunlar', 'v1.d': 'Fikirden tasarıma kadar kendi oyunlarımızı yapıyoruz.',
+    'v2.t': 'Düzenli güncelleme', 'v2.d': 'Oyunlarımızı beta testleri ve geri bildirimle geliştiriyoruz.',
+    'v3.t': 'Oyuncu desteği', 'v3.d': 'Bir sorun mu var? Hata bildir, birlikte çözelim.',
     'nav.home': 'Ana Sayfa', 'nav.games': 'Oyunlar', 'nav.beta': 'Beta Testi', 'nav.support': 'Destek', 'nav.legal': 'Gizlilik',
     'nav.menu': 'Menü', 'lang.switch': 'English', 'lang.switchShort': 'EN', 'lang.label': 'Dili İngilizce yap',
     'status.beta': 'BETA HAZIRLIĞINDA', 'status.soon': 'YAKINDA', 'status.dev': 'GELİŞTİRİLİYOR', 'status.live': 'YAYINDA',
@@ -67,6 +76,15 @@ window.I18N = {
     'skip': 'İçeriğe geç', 'top': 'Yukarı'
   },
   en: {
+    'nav.contact': 'Contact', 'nav.ourGames': 'Our Games', 'nav.about': 'About', 'card.noShots': 'In-game screenshots coming soon.',
+    'hero2.text': 'We make fun, high-quality and original mobile games.', 'hero2.cta': 'Explore Our Games', 'hero2.featured': 'FEATURED GAME',
+    'b1.t': 'Original Games', 'b1.d': 'Our own, high-quality games', 'b2.t': 'Always Improving', 'b2.d': 'We update our games regularly', 'b3.t': 'Player Focused', 'b3.d': 'Your feedback matters to us', 'card.soon': 'Coming soon', 'card.details': 'Details', 'card.icon': 'app icon',
+    'footer.support': 'Player Support', 'footer.privacy1': 'Privacy Policy', 'footer.terms1': 'Terms of Use', 'footer.follow': 'Follow us', 'footer.soon': 'coming soon',
+    'home.title': 'Simple, fun and <span class="gold">carefully made</span> mobile games.',
+    'home.text': 'METINS GAME STUDIO is an independent mobile game studio from Türkiye. We design our own games and improve them with player feedback.',
+    'v1.t': 'Original games', 'v1.d': 'From idea to design, we make our own games.',
+    'v2.t': 'Regular updates', 'v2.d': 'We improve our games with beta tests and feedback.',
+    'v3.t': 'Player support', 'v3.d': 'Something wrong? Report a bug and we will fix it together.',
     'nav.home': 'Home', 'nav.games': 'Games', 'nav.beta': 'Beta Test', 'nav.support': 'Support', 'nav.legal': 'Privacy',
     'nav.menu': 'Menu', 'lang.switch': 'Türkçe', 'lang.switchShort': 'TR', 'lang.label': 'Switch language to Turkish',
     'status.beta': 'BETA PREPARATION', 'status.soon': 'COMING SOON', 'status.dev': 'IN DEVELOPMENT', 'status.live': 'OUT NOW',

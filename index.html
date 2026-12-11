@@ -12,7 +12,6 @@
 <meta property="og:description" content="Bağımsız mobil oyun stüdyosu — Berber Patronu, METINS FOOTBALL, Fındık Zamanı.">
 <meta property="og:image" content="https://metinsgames.github.io/og-image.jpg">
 <meta property="og:type" content="website">
-<link rel="preload" as="image" href="hero-1920.jpg">
 <link rel="stylesheet" href="style.css">
 <script defer src="data.js"></script>
 <script defer src="i18n.js"></script>
@@ -21,67 +20,28 @@
 <body data-page="home" data-title-tr="METINS GAME STUDIO — Mobil Oyun Stüdyosu" data-title-en="METINS GAME STUDIO — Mobile Game Studio">
 <header id="site-header"></header>
 <main id="main">
-  <section class="hero">
-    <div class="wrap hero-in">
+  <section class="hero2">
+    <div class="hero2-art" style="--art:url('bb-card-tr.jpg')" aria-hidden="true"></div>
+    <div class="wrap hero2-in">
       <div>
-        <div class="kicker" data-i18n="hero.kicker">MOBİL OYUN STÜDYOSU</div>
-        <h1 data-i18n-html="hero.title">Oynaması keyifli, <span class="gold">emeği gerçek</span> mobil oyunlar.</h1>
-        <p class="lead" data-i18n="hero.text">METINS GAME STUDIO, Türkiye'den bağımsız bir mobil oyun stüdyosu.</p>
-        <div class="actions">
-          <a class="btn btn-gold" href="#oyunlar" data-i18n="hero.cta.games">Oyunlarımızı keşfet</a>
-          <a class="btn btn-ghost" href="beta.html" data-i18n="hero.cta.beta">Beta testine katıl</a>
-        </div>
-        <div class="stats">
-          <div class="stat"><strong data-count="games">3</strong><span data-i18n="stats.games">oyun</span></div>
-          <div class="stat"><strong>15</strong><span data-i18n="stats.langs">dil desteği</span></div>
-          <div class="stat"><strong>14</strong><span data-i18n="stats.beta">günlük kapalı beta</span></div>
-          <div class="stat"><strong>▶</strong><span data-i18n="stats.platform">Android</span></div>
-        </div>
+        <h1>METINS<span>GAME STUDIO</span></h1>
+        <p class="lead" data-i18n="hero2.text">Eğlenceli, kaliteli ve özgün mobil oyunlar geliştiriyoruz.</p>
+        <a class="btn btn-gold" href="#oyunlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 0 1 4.9 6l-1 5a3 3 0 0 1-5.2 1.4L14 16.5h-4l-1.7 1.9A3 3 0 0 1 3.1 17l-1-5A5 5 0 0 1 7 6zm0 3v2H5v2h2v2h2v-2h2v-2H9V9H7zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-2 2.6a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm4 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg><span data-i18n="hero2.cta">Oyunlarımızı Keşfet</span> ›</a>
       </div>
-      <img class="hero-logo" src="logo-512.jpg" width="512" height="512" alt="METINS GAME STUDIO logo">
+      <a class="featured" href="barber-boss.html"><img src="bb-icon.png" width="64" height="64" alt=""><div><small data-i18n="hero2.featured">ÖNE ÇIKAN OYUN</small><strong><span data-lang-only="tr">Berber Patronu</span><span data-lang-only="en" hidden>Barber Boss</span></strong></div></a>
     </div>
   </section>
 
   <section class="wrap section" id="oyunlar">
-    <div class="section-head reveal"><h2 data-i18n="games.title">Oyunlarımız</h2><p data-i18n="games.text"></p></div>
-    <div class="grid" id="games-grid"></div>
+    <div class="title-lines"><h2 data-i18n="nav.ourGames">Oyunlarımız</h2></div>
+    <div class="grid2" id="games-grid"></div>
   </section>
 
-  <div class="wrap rule"></div>
-
-  <section class="wrap section" id="gelistirme">
-    <div class="section-head reveal"><h2 data-i18n="dev.title">Geliştirilmekte olan oyunlar</h2><p data-i18n="dev.text"></p></div>
-    <div class="dev-list" id="dev-list"></div>
-  </section>
-
-  <section class="wrap section" id="beta">
-    <div class="cta reveal">
-      <div><h2 data-i18n="beta.cta.title">Oyunlarımızı herkesten önce oyna</h2><p data-i18n="beta.cta.text"></p></div>
-      <a class="btn btn-gold" href="beta.html" data-i18n="beta.cta.button">Beta testine katıl</a>
-    </div>
-  </section>
-
-  <section class="wrap section" id="guncellemeler">
-    <div class="section-head reveal"><h2 data-i18n="updates.title">Son güncellemeler</h2></div>
-    <div class="updates" id="updates-list"></div>
-  </section>
-
-  <section class="wrap section" id="iletisim">
-    <div class="split">
-      <div class="box yt reveal">
-        <h2 data-i18n="yt.title">YouTube'da bizi izle</h2>
-        <p data-i18n="yt.text"></p>
-        <a class="btn btn-ghost" data-href="youtube" href="https://www.youtube.com/@metinss" target="_blank" rel="noopener">▶ <span data-i18n="yt.button">YouTube kanalına git</span></a>
-      </div>
-      <div class="box reveal">
-        <h2 data-i18n="contact.title">Destek ve iletişim</h2>
-        <p data-i18n="contact.text"></p>
-        <div class="actions">
-          <a class="btn btn-gold" data-href="bug" href="destek.html" target="_blank" rel="noopener" data-i18n="contact.bug">Hata bildir</a>
-          <a class="btn btn-ghost" href="destek.html#sss" data-i18n="contact.faq">Sık sorulan sorular</a>
-          <a class="btn btn-ghost" data-href="mail" href="mailto:catalbas123@gmail.com" data-i18n="contact.mail">E-posta gönder</a>
-        </div>
-      </div>
+  <section class="band" id="hakkimizda">
+    <div class="wrap band-in">
+      <div class="band-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 0 1 4.9 6l-1 5a3 3 0 0 1-5.2 1.4L14 16.5h-4l-1.7 1.9A3 3 0 0 1 3.1 17l-1-5A5 5 0 0 1 7 6zm0 3v2H5v2h2v2h2v-2h2v-2H9V9H7zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-2 2.6a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm4 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg><div><h3 data-i18n="b1.t">Özgün Oyunlar</h3><p data-i18n="b1.d"></p></div></div>
+      <div class="band-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11l4.5 6-10 12L2 9l4.5-6zm1 2L5 8.3h3.3L9.7 5H7.5zm4.5 0-1.4 3.3h2.8L12 5zm2.3 0 1.4 3.3H19L16.5 5h-2.2zM4.6 10.2l5.9 7.1-2.3-7.1H4.6zm5.7 0L12 15.6l1.7-5.4h-3.4zm5.5 0-2.3 7.1 5.9-7.1h-3.6z"/></svg><div><h3 data-i18n="b2.t">Sürekli Gelişim</h3><p data-i18n="b2.d"></p></div></div>
+      <div class="band-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 4zM5.2 6.2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm13.6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM12 12c3.3 0 6 1.7 6 4.2V19H6v-2.8C6 13.7 8.7 12 12 12zM1 17.3c0-1.9 1.6-3.3 4-3.6-.6.8-1 1.7-1 2.6V19H1v-1.7zm22 0V19h-3v-2.7c0-1-.4-1.8-1-2.6 2.4.3 4 1.7 4 3.6z"/></svg><div><h3 data-i18n="b3.t">Oyuncu Odaklı</h3><p data-i18n="b3.d"></p></div></div>
     </div>
   </section>
 </main>

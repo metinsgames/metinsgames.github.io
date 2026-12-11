@@ -29,7 +29,8 @@
     renderAll();
   }
 
-  function statusBadge(st) { return '<span class="badge badge-' + st + '">' + esc(t('status.' + st)) + '</span>'; }
+  /* every unpublished game shows the same "Coming soon" badge; the detailed stage is in the game's facts */
+  function statusBadge(st) { return st === 'live' ? '<span class="badge badge-live">' + esc(t('status.live')) + '</span>' : '<span class="badge">' + esc(t('card.soon').toUpperCase()) + '</span>'; }
   function gameById(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
   function bugLink(g) { return S.bugForm + (g ? '?usp=pp_url&' + S.bugGameEntry + '=' + encodeURIComponent(g.formName) : ''); }
   function betaLink(g) { return S.betaForm + (g ? '?usp=pp_url&' + S.betaGameEntry + '=' + encodeURIComponent(g.formName) : ''); }
@@ -43,13 +44,14 @@
     h.innerHTML =
       '<a class="skip" href="#main">' + esc(t('skip')) + '</a>' +
       '<div class="bar wrap">' +
-        '<a class="brand" href="index.html" aria-label="METINS GAME STUDIO"><img src="logo-64.png" width="40" height="40" alt=""><span>METINS<b>GAME STUDIO</b></span></a>' +
-        '<button class="menu-btn" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span><em>' + esc(t('nav.menu')) + '</em></button>' +
+        '<a class="brand" href="index.html" aria-label="METINS GAME STUDIO"><img src="logo-192.png" width="48" height="48" alt=""><span>METINS<b>GAME STUDIO</b></span></a>' +
         '<nav id="main-nav" class="nav">' +
-          nav('index.html', 'nav.home', 'home') + nav('index.html#oyunlar', 'nav.games', 'games') + nav('beta.html', 'nav.beta', 'beta') +
-          nav('destek.html', 'nav.support', 'support') + nav('gizlilik.html', 'nav.legal', 'legal') +
+          nav('index.html', 'nav.home', 'home') + nav('index.html#oyunlar', 'nav.ourGames', 'games') + nav('index.html#hakkimizda', 'nav.about', 'about') +
+          nav('destek.html', 'nav.support', 'support') +
           '<button class="lang-btn" type="button" aria-label="' + esc(t('lang.label')) + '" title="' + esc(t('lang.label')) + '">' + esc(t('lang.switchShort')) + '</button>' +
         '</nav>' +
+        '<div class="head-cta"><a class="btn btn-gold" href="destek.html#iletisim">' + ICONS.mail + '<span>' + esc(t('nav.contact')) + '</span></a>' +
+        '<button class="menu-btn" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span><em>' + esc(t('nav.menu')) + '</em></button></div>' +
       '</div>';
     var btn = $('.menu-btn', h), navEl = $('#main-nav', h);
     btn.addEventListener('click', function () { var o = navEl.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
@@ -57,29 +59,67 @@
     $all('a', navEl).forEach(function (a) { a.addEventListener('click', function () { navEl.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }); });
   }
 
+  var ICONS = {
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg>',
+    pad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 0 1 4.9 6l-1 5a3 3 0 0 1-5.2 1.4L14 16.5h-4l-1.7 1.9A3 3 0 0 1 3.1 17l-1-5A5 5 0 0 1 7 6zm0 3v2H5v2h2v2h2v-2h2v-2H9V9H7zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-2 2.6a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm4 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
+    gem: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11l4.5 6-10 12L2 9l4.5-6zm1 2L5 8.3h3.3L9.7 5H7.5zm4.5 0-1.4 3.3h2.8L12 5zm2.3 0 1.4 3.3H19L16.5 5h-2.2zM4.6 10.2l5.9 7.1-2.3-7.1H4.6zm5.7 0L12 15.6l1.7-5.4h-3.4zm5.5 0-2.3 7.1 5.9-7.1h-3.6z"/></svg>',
+    people: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 4zM5.2 6.2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm13.6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM12 12c3.3 0 6 1.7 6 4.2V19H6v-2.8C6 13.7 8.7 12 12 12zM1 17.3c0-1.9 1.6-3.3 4-3.6-.6.8-1 1.7-1 2.6V19H1v-1.7zm22 0V19h-3v-2.7c0-1-.4-1.8-1-2.6 2.4.3 4 1.7 4 3.6z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.5 12l-9.9 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#ffce00" d="m16.8 8.7-3.3 3.3 3.3 3.3 3.8-2.1c.8-.5.8-1.7 0-2.2l-3.8-2.3z"/><path fill="#ff3a44" d="M16.8 15.3 13.5 12l-9.9 9.7c.4.2.9.2 1.3 0l11.9-6.4z"/><path fill="#00f076" d="M4.9 2.3c-.4-.2-.9-.2-1.3 0L13.5 12l3.3-3.3L4.9 2.3z"/></svg>',
+    apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8 2.2-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.1L4 7.3V17h16V7.3l-8 4.8zM5.4 7l6.6 4 6.6-4H5.4z"/></svg>'
+  };
+  /** A social account is linked only when its real address is in data.js; otherwise it is shown greyed out without a link. */
+  function social(key, label, cls) {
+    var url = S[key];
+    return url
+      ? '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ICONS[key] + '</a>'
+      : '<span class="' + cls + '" title="' + esc(label + ' · ' + t('footer.soon')) + '">' + ICONS[key] + '</span>';
+  }
   function renderFooter() {
     var f = $('#site-footer'); if (!f) return;
-    var games = G.map(function (g) { return '<li><a href="' + g.page + '">' + esc(L(g.name)) + '</a></li>'; }).join('');
     f.innerHTML =
-      '<div class="wrap foot">' +
-        '<div><a class="brand" href="index.html"><img src="logo-64.png" width="40" height="40" alt=""><span>METINS<b>GAME STUDIO</b></span></a><p>' + esc(t('footer.tagline')) + '</p></div>' +
-        '<div><h4>' + esc(t('footer.games')) + '</h4><ul>' + games + '</ul></div>' +
-        '<div><h4>' + esc(t('footer.studio')) + '</h4><ul><li><a href="beta.html">' + esc(t('nav.beta')) + '</a></li><li><a href="destek.html">' + esc(t('nav.support')) + '</a></li><li><a href="' + S.youtube + '" target="_blank" rel="noopener">' + esc(t('footer.youtube')) + '</a></li><li><a href="mailto:' + S.email + '">' + esc(S.email) + '</a></li></ul></div>' +
-        '<div><h4>' + esc(t('footer.legal')) + '</h4><ul><li><a href="gizlilik.html">' + esc(t('footer.privacy')) + '</a></li><li><a href="kosullar.html">' + esc(t('footer.terms')) + '</a></li></ul></div>' +
-      '</div>' +
-      '<div class="wrap copy">© ' + new Date().getFullYear() + ' METINS GAME STUDIO · ' + esc(t('footer.rights')) + '</div>';
+      '<div class="wrap foot2">' +
+        '<a class="foot-logo" href="index.html" aria-label="METINS GAME STUDIO"><img src="logo-192.png" width="120" height="120" alt="METINS GAME STUDIO logo"></a>' +
+        '<ul class="foot-links">' +
+          '<li><a href="index.html#oyunlar">' + esc(t('nav.ourGames')) + '</a></li>' +
+          '<li><a href="gizlilik.html">' + esc(t('footer.privacy1')) + '</a></li>' +
+          '<li><a href="index.html#hakkimizda">' + esc(t('nav.about')) + '</a></li>' +
+          '<li><a href="kosullar.html">' + esc(t('footer.terms1')) + '</a></li>' +
+          '<li><a href="destek.html">' + esc(t('footer.support')) + '</a></li>' +
+          '<li><a href="destek.html#iletisim">' + esc(t('nav.contact')) + '</a></li>' +
+        '</ul>' +
+        '<div class="foot-sep" aria-hidden="true"></div>' +
+        '<div class="foot-right"><div class="rounds">' + social('instagram', 'Instagram', 'ig') + social('youtube', 'YouTube', 'yt') + social('tiktok', 'TikTok', 'tt') + '</div>' +
+          '<div class="copy2">© 2026 METINS GAME STUDIO<br><small>' + esc(t('footer.rights')) + '</small></div></div>' +
+      '</div>';
   }
 
   /* ---------- home ---------- */
+  /* ---------- home ---------- */
+  function playButton(g, cls) {
+    return g.playUrl
+      ? '<a class="btn btn-gold ' + cls + '" href="' + g.playUrl + '" target="_blank" rel="noopener">Google Play</a>'
+      : '<span class="btn btn-disabled ' + cls + '" aria-disabled="true">Google Play · ' + esc(t('card.soon')) + '</span>';
+  }
+  function store(name, icon, url) {
+    return url
+      ? '<a class="store" href="' + url + '" target="_blank" rel="noopener">' + ICONS[icon] + name + '</a>'
+      : '<span class="store off" aria-label="' + esc(name + ' · ' + t('card.soon')) + '">' + ICONS[icon] + name + '<em>' + esc(t('card.soon').toUpperCase()) + '</em></span>';
+  }
   function gameCard(g) {
-    return '<article class="card reveal">' +
-      '<a class="card-img" href="' + g.page + '"><img loading="lazy" src="' + L(g.card) + '" alt="' + esc(L(g.name)) + '"></a>' +
-      '<div class="card-body">' +
-        '<div class="card-head"><img class="app-icon" loading="lazy" src="' + g.icon + '" width="56" height="56" alt=""><div><h3>' + esc(L(g.name)) + '</h3><p class="muted">' + esc(L(g.genre)) + '</p></div></div>' +
-        statusBadge(g.status) +
-        '<p>' + esc(L(g.tagline)) + '</p>' +
-        '<a class="btn btn-ghost" href="' + g.page + '">' + esc(t('games.more')) + ' →</a>' +
-      '</div></article>';
+    var shots = (g.screenshots[lang] || g.screenshots.tr || []).slice(0, 3);
+    return '<article class="gcard">' +
+      '<a class="gcard-icon" href="' + g.page + '"><img loading="lazy" src="' + g.icon + '" alt="' + esc(L(g.name)) + ' ' + esc(t('card.icon')) + '"></a>' +
+      '<h3><a href="' + g.page + '">' + esc(L(g.name)) + '</a></h3>' +
+      '<p>' + esc(L(g.tagline)) + '</p>' +
+      '<div class="stores">' + store('Google Play', 'play', g.playUrl) + store('App Store', 'apple', g.appStoreUrl) + '</div>' +
+      (shots.length
+        ? '<div class="shots-mini">' + shots.map(function (x) { return '<img loading="lazy" src="' + x + '" alt="">'; }).join('') + '</div>'
+        : '<div class="shots-note">' + esc(t('card.noShots')) + '</div>') +
+      '<a class="more" href="' + g.page + '">' + esc(t('card.details')) + ' →</a>' +
+    '</article>';
   }
   function renderHome() {
     var grid = $('#games-grid'); if (grid) grid.innerHTML = G.map(gameCard).join('');
@@ -110,9 +150,7 @@
     if (!g) { root.innerHTML = '<div class="wrap"><p>' + esc(t('game.notFound')) + '</p></div>'; return; }
     document.title = L(g.name) + ' — METINS GAME STUDIO';
     var shots = g.screenshots[lang] || g.screenshots.tr || [];
-    var play = g.playUrl
-      ? '<a class="btn btn-gold" href="' + g.playUrl + '" target="_blank" rel="noopener">▶ ' + esc(t('game.play')) + '</a>'
-      : '<span class="btn btn-disabled" aria-disabled="true">▶ ' + esc(t('game.playSoon')) + '</span>';
+    var play = playButton(g, '');
     var links = [];
     links.push(g.privacyUrl ? '<li><a href="' + g.privacyUrl + '"' + ext(g.privacyUrl) + '>🔒 ' + esc(t('game.privacy')) + '</a></li>' : '<li class="muted">🔒 ' + esc(t('game.privacySoon')) + '</li>');
     if (g.termsUrl) links.push('<li><a href="' + g.termsUrl + '"' + ext(g.termsUrl) + '>📄 ' + esc(t('game.terms')) + '</a></li>');
@@ -176,18 +214,11 @@
     $all('[data-href="bug-form"]').forEach(function (a) { a.href = S.bugForm; });
   }
 
-  /* ---------- animations ---------- */
-  var io = null;
-  function setupReveal() {
-    var els = $all('.reveal:not(.in)');
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-    if (!io) io = new IntersectionObserver(function (entries) { entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    els.forEach(function (e) { io.observe(e); });
-  }
+  /* No decorative scroll animations: content is visible immediately. */
+  function setupReveal() { $all('.reveal').forEach(function (e) { e.classList.remove('reveal'); }); }
 
   function renderAll() {
     applyStatic(); renderHeader(); renderFooter(); renderHome(); renderGame(); renderLegal(); renderSupport(); setupReveal();
   }
-  window.addEventListener('scroll', function () { document.body.classList.toggle('scrolled', window.scrollY > 10); }, { passive: true });
   document.addEventListener('DOMContentLoaded', renderAll);
 })();
