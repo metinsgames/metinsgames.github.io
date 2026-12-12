@@ -1,22 +1,126 @@
-/* METINS GAME STUDIO — shared site script (no external libraries). */
+/* METINS GAMES — ortak site betiği (harici kütüphane yok).
+ * Veri: önce data.js (varsayılan), sonra yönetim panelinden yayınlanan güncel veri (Firestore, yalnızca okuma). */
 (function () {
   'use strict';
-  var S = window.SITE, G = window.GAMES, U = window.UPDATES, T = window.I18N;
+  document.documentElement.classList.add('js');
+  var T = window.I18N;
+  var DATA = { site: window.SITE, games: window.GAMES || [], news: window.NEWS || window.UPDATES || [] };
+  var FS = 'https://firestore.googleapis.com/v1/projects/' + (window.SITE.firebaseProject || 'metins-admin') + '/databases/(default)/documents/';
+  var CACHE_KEY = 'mg-site-v1', CACHE_MS = 5 * 60 * 1000;
 
-  /* ---------- language ---------- */
+  /* ---------- helpers ---------- */
   function getLang() {
     var q = new URLSearchParams(location.search).get('lang');
     if (q === 'tr' || q === 'en') { try { localStorage.setItem('mgs-lang', q); } catch (e) {} return q; }
     try { var s = localStorage.getItem('mgs-lang'); if (s === 'tr' || s === 'en') return s; } catch (e) {}
-    return 'tr'; // Turkish is the default
+    return 'tr';
   }
   var lang = getLang();
   function t(k) { return (T[lang] && T[lang][k]) || T.tr[k] || k; }
   function L(o) { return o == null ? '' : (typeof o === 'string' ? o : (o[lang] || o.tr || '')); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  /** Yalnızca güvenli adresler: https, site içi göreli yol, mailto ve panelden yüklenen görsel (media:ID). */
+  function safeUrl(u) {
+    if (typeof u !== 'string' || !u) return '';
+    u = u.trim();
+    if (/^https:\/\//i.test(u) || /^mailto:/i.test(u)) return u;
+    if (/^media:[A-Za-z0-9_-]{1,64}$/.test(u)) return u;
+    if (/^[a-z0-9][a-z0-9._\/-]*(\?[a-z0-9=&._-]*)?(#[a-z0-9_-]*)?$/i.test(u) && u.indexOf('..') < 0) return u;
+    return '';
+  }
+  function ext(u) { return /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : ''; }
+  function pageOf(g) { return safeUrl(g.page) || ('oyun.html?id=' + encodeURIComponent(g.id)); }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function shotsOf(g) { var s = g.screenshots; if (Array.isArray(s)) return s; return s ? arr(s[lang]).length ? s[lang] : arr(s.tr) : []; }
 
+  /* ---------- panelden yüklenen görseller (media:ID) ---------- */
+  var mediaMem = {};
+  function img(u) {
+    u = safeUrl(u);
+    if (u.indexOf('media:') !== 0) return u;
+    var id = u.slice(6);
+    if (mediaMem[id]) return mediaMem[id];
+    try { var c = sessionStorage.getItem('mg-media-' + id); if (c) return (mediaMem[id] = c); } catch (e) {}
+    return 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  }
+  function resolveMedia(root) {
+    $all('[data-media]', root).forEach(function (el) {
+      var id = el.getAttribute('data-media');
+      if (mediaMem[id]) return apply(el, mediaMem[id]);
+      fetch(FS + 'site_media/' + encodeURIComponent(id)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        var f = d && d.fields, mime = f && f.mime && f.mime.stringValue, b64 = f && f.b64 && f.b64.stringValue;
+        if (!b64 || ['image/webp', 'image/jpeg', 'image/png'].indexOf(mime) < 0 || !/^[A-Za-z0-9+\/=]+$/.test(b64)) return;
+        var v = 'data:' + mime + ';base64,' + b64;
+        mediaMem[id] = v; try { sessionStorage.setItem('mg-media-' + id, v); } catch (e) {}
+        $all('[data-media="' + id + '"]').forEach(function (x) { apply(x, v); });
+      }).catch(function () {});
+    });
+    function apply(el, v) { if (el.tagName === 'IMG') el.src = v; else el.style.setProperty(el.getAttribute('data-media-var') || '--art', 'url("' + v + '")'); }
+  }
+  function imgTag(src, alt, attrs) {
+    var u = safeUrl(src); if (!u) return '';
+    var m = u.indexOf('media:') === 0 ? ' data-media="' + esc(u.slice(6)) + '"' : '';
+    return '<img src="' + esc(img(u)) + '" alt="' + esc(alt || '') + '"' + m + (attrs || '') + '>';
+  }
+  function artStyle(src, v) {
+    var u = safeUrl(src); if (!u) return '';
+    var m = u.indexOf('media:') === 0 ? ' data-media="' + esc(u.slice(6)) + '" data-media-var="' + (v || '--art') + '"' : '';
+    return ' style="' + (v || '--art') + ':url(&quot;' + esc(img(u)) + '&quot;)"' + m;
+  }
+
+  /* ---------- güncel veri (panel) ---------- */
+  function valid(d) { return d && Array.isArray(d.games) && Array.isArray(d.news) && d.site && typeof d.site === 'object'; }
+  function useData(d) {
+    var site = {}; var k;
+    for (k in window.SITE) site[k] = window.SITE[k];
+    for (k in d.site) if (typeof d.site[k] === 'string' || typeof d.site[k] === 'number') site[k] = d.site[k];
+    DATA = { site: site, games: d.games.filter(function (g) { return g && g.id && g.published !== false; }), news: d.news.filter(function (n) { return n && n.published !== false; }) };
+  }
+  function loadRemote() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && valid(c.d)) { useData(c.d); if (Date.now() - c.t < CACHE_MS) return; }
+    } catch (e) {}
+    if (!window.fetch) return;
+    fetch(FS + 'site/public', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
+      var s = doc && doc.fields && doc.fields.json && doc.fields.json.stringValue; if (!s) return;
+      var d = JSON.parse(s); if (!valid(d)) return;
+      var prev = JSON.stringify(DATA.games) + JSON.stringify(DATA.news);
+      useData(d);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+      if (JSON.stringify(DATA.games) + JSON.stringify(DATA.news) !== prev) renderAll(true);
+    }).catch(function () {});
+  }
+
+  function S() { return DATA.site; }
+  function G() { return DATA.games.slice().sort(function (a, b) { return (a.order || 99) - (b.order || 99); }); }
+  function N() { return DATA.news.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }); }
+  function gameById(id) { var g = G(); for (var i = 0; i < g.length; i++) if (g[i].id === id) return g[i]; return null; }
+  function bugLink(g) { return S().bugForm + (g ? '?usp=pp_url&' + S().bugGameEntry + '=' + encodeURIComponent(g.formName || L(g.name)) : ''); }
+  function betaLink(g) { return S().betaForm + (g ? '?usp=pp_url&' + S().betaGameEntry + '=' + encodeURIComponent(g.formName || L(g.name)) : ''); }
+  function fmtDate(d) { var x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+
+  /* ---------- icons ---------- */
+  var IC = {
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.9 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.1L4 7.3V17h16V7.3l-8 4.8zM5.4 7l6.6 4 6.6-4H5.4z"/></svg>',
+    android: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.6 9.5 19.4 6.4a.4.4 0 0 0-.7-.4l-1.8 3.1A11 11 0 0 0 12 8a11 11 0 0 0-4.9 1.1L5.3 6a.4.4 0 0 0-.7.4l1.8 3.1A9.6 9.6 0 0 0 1.5 17h21a9.6 9.6 0 0 0-4.9-7.5zM7 14.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>',
+    pc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4z"/></svg>',
+    ios: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8 2.2-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>',
+    web: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.4-3.6C8.9 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.5 12l-9.9 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#ffce00" d="m16.8 8.7-3.3 3.3 3.3 3.3 3.8-2.1c.8-.5.8-1.7 0-2.2l-3.8-2.3z"/><path fill="#ff3a44" d="M16.8 15.3 13.5 12l-9.9 9.7c.4.2.9.2 1.3 0l11.9-6.4z"/><path fill="#00f076" d="M4.9 2.3c-.4-.2-.9-.2-1.3 0L13.5 12l3.3-3.3L4.9 2.3z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3V3zM4 18h16v2H4z"/></svg>'
+  };
+  var PLAT = { android: 'Android', pc: 'PC', ios: 'iOS', web: 'Web' };
+  function platforms(g) { return '<span class="platforms">' + arr(g.platforms).filter(function (p) { return PLAT[p]; }).map(function (p) { return '<span class="plat">' + IC[p] + PLAT[p] + '</span>'; }).join('') + '</span>'; }
+  function badge(st) { st = ['live', 'beta', 'soon', 'dev'].indexOf(st) >= 0 ? st : 'dev'; return '<span class="badge st-' + st + '">' + esc(t('status.' + st)) + '</span>'; }
+
+  /* ---------- language ---------- */
   function applyStatic() {
     document.documentElement.lang = lang;
     $all('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
@@ -24,201 +128,291 @@
     $all('[data-lang-only]').forEach(function (el) { el.hidden = el.getAttribute('data-lang-only') !== lang; });
     var tt = document.body.getAttribute('data-title-' + lang); if (tt) document.title = tt;
   }
-  function setLang(l) {
-    lang = l; try { localStorage.setItem('mgs-lang', l); } catch (e) {}
-    renderAll();
-  }
-
-  /* every unpublished game shows the same "Coming soon" badge; the detailed stage is in the game's facts */
-  function statusBadge(st) { return st === 'live' ? '<span class="badge badge-live">' + esc(t('status.live')) + '</span>' : '<span class="badge">' + esc(t('card.soon').toUpperCase()) + '</span>'; }
-  function gameById(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
-  function bugLink(g) { return S.bugForm + (g ? '?usp=pp_url&' + S.bugGameEntry + '=' + encodeURIComponent(g.formName) : ''); }
-  function betaLink(g) { return S.betaForm + (g ? '?usp=pp_url&' + S.betaGameEntry + '=' + encodeURIComponent(g.formName) : ''); }
-  function ext(url) { return /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : ''; }
+  function setLang(l) { if (l === lang) return; lang = l; try { localStorage.setItem('mgs-lang', l); } catch (e) {} renderAll(); }
 
   /* ---------- header / footer ---------- */
   function renderHeader() {
     var h = $('#site-header'); if (!h) return;
     var page = document.body.getAttribute('data-page') || '';
     function nav(href, key, id) { return '<a href="' + href + '"' + (page === id ? ' aria-current="page"' : '') + '>' + esc(t(key)) + '</a>'; }
-    h.innerHTML =
-      '<a class="skip" href="#main">' + esc(t('skip')) + '</a>' +
+    h.innerHTML = '<a class="skip" href="#main">' + esc(t('skip')) + '</a>' +
       '<div class="bar wrap">' +
-        '<a class="brand" href="index.html" aria-label="METINS GAME STUDIO"><img src="logo-192.png" width="48" height="48" alt=""><span>METINS<b>GAME STUDIO</b></span></a>' +
-        '<nav id="main-nav" class="nav">' +
-          nav('index.html', 'nav.home', 'home') + nav('index.html#oyunlar', 'nav.ourGames', 'games') + nav('index.html#hakkimizda', 'nav.about', 'about') +
-          nav('destek.html', 'nav.support', 'support') +
-          '<button class="lang-btn" type="button" aria-label="' + esc(t('lang.label')) + '" title="' + esc(t('lang.label')) + '">' + esc(t('lang.switchShort')) + '</button>' +
+        '<a class="brand" href="index.html" aria-label="METINS GAMES — ' + esc(t('nav.home')) + '"><img src="assets/img/logo.webp" width="40" height="40" alt=""><span class="brand-name">METINS <b>GAMES</b></span></a>' +
+        '<nav id="main-nav" class="nav" aria-label="' + esc(t('nav.menu')) + '">' +
+          nav('index.html', 'nav.home', 'home') + nav('oyunlar.html', 'nav.ourGames', 'games') + nav('haberler.html', 'nav.news', 'news') +
+          nav('hakkimizda.html', 'nav.about', 'about') + nav('iletisim.html', 'nav.contact', 'contact') +
+          '<span class="lang" role="group" aria-label="' + esc(t('lang.label')) + '"><button type="button" data-lang="tr" aria-pressed="' + (lang === 'tr') + '">TR</button><button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">EN</button></span>' +
         '</nav>' +
-        '<div class="head-cta"><a class="btn btn-gold" href="destek.html#iletisim">' + ICONS.mail + '<span>' + esc(t('nav.contact')) + '</span></a>' +
-        '<button class="menu-btn" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span><em>' + esc(t('nav.menu')) + '</em></button></div>' +
+        '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="' + esc(t('nav.menu')) + '"><span></span><span></span><span></span></button>' +
       '</div>';
     var btn = $('.menu-btn', h), navEl = $('#main-nav', h);
-    btn.addEventListener('click', function () { var o = navEl.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
-    $('.lang-btn', h).addEventListener('click', function () { setLang(lang === 'tr' ? 'en' : 'tr'); });
-    $all('a', navEl).forEach(function (a) { a.addEventListener('click', function () { navEl.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }); });
+    btn.addEventListener('click', function () { var o = navEl.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); document.body.style.overflow = o ? 'hidden' : ''; });
+    $all('[data-lang]', h).forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
   }
+  function onScroll() { var h = $('#site-header'); if (h) h.classList.toggle('scrolled', window.scrollY > 24); }
 
-  var ICONS = {
-    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>',
-    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>',
-    tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg>',
-    pad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 0 1 4.9 6l-1 5a3 3 0 0 1-5.2 1.4L14 16.5h-4l-1.7 1.9A3 3 0 0 1 3.1 17l-1-5A5 5 0 0 1 7 6zm0 3v2H5v2h2v2h2v-2h2v-2H9V9H7zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-2 2.6a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm4 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
-    gem: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11l4.5 6-10 12L2 9l4.5-6zm1 2L5 8.3h3.3L9.7 5H7.5zm4.5 0-1.4 3.3h2.8L12 5zm2.3 0 1.4 3.3H19L16.5 5h-2.2zM4.6 10.2l5.9 7.1-2.3-7.1H4.6zm5.7 0L12 15.6l1.7-5.4h-3.4zm5.5 0-2.3 7.1 5.9-7.1h-3.6z"/></svg>',
-    people: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 4zM5.2 6.2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm13.6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM12 12c3.3 0 6 1.7 6 4.2V19H6v-2.8C6 13.7 8.7 12 12 12zM1 17.3c0-1.9 1.6-3.3 4-3.6-.6.8-1 1.7-1 2.6V19H1v-1.7zm22 0V19h-3v-2.7c0-1-.4-1.8-1-2.6 2.4.3 4 1.7 4 3.6z"/></svg>',
-    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.5 12l-9.9 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#ffce00" d="m16.8 8.7-3.3 3.3 3.3 3.3 3.8-2.1c.8-.5.8-1.7 0-2.2l-3.8-2.3z"/><path fill="#ff3a44" d="M16.8 15.3 13.5 12l-9.9 9.7c.4.2.9.2 1.3 0l11.9-6.4z"/><path fill="#00f076" d="M4.9 2.3c-.4-.2-.9-.2-1.3 0L13.5 12l3.3-3.3L4.9 2.3z"/></svg>',
-    apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8 2.2-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.1L4 7.3V17h16V7.3l-8 4.8zM5.4 7l6.6 4 6.6-4H5.4z"/></svg>'
-  };
-  /** A social account is linked only when its real address is in data.js; otherwise it is shown greyed out without a link. */
-  function social(key, label, cls) {
-    var url = S[key];
-    return url
-      ? '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ICONS[key] + '</a>'
-      : '<span class="' + cls + '" title="' + esc(label + ' · ' + t('footer.soon')) + '">' + ICONS[key] + '</span>';
+  function socialLinks(cls) {
+    return ['youtube', 'instagram', 'tiktok', 'x'].filter(function (k) { return safeUrl(S()[k]); }).map(function (k) {
+      var n = { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', x: 'X' }[k];
+      return '<a class="' + (cls || 'social') + '" href="' + esc(safeUrl(S()[k])) + '" target="_blank" rel="noopener" aria-label="' + n + '" title="' + n + '">' + IC[k] + '</a>';
+    }).join('');
   }
   function renderFooter() {
     var f = $('#site-footer'); if (!f) return;
-    f.innerHTML =
-      '<div class="wrap foot2">' +
-        '<a class="foot-logo" href="index.html" aria-label="METINS GAME STUDIO"><img src="logo-192.png" width="120" height="120" alt="METINS GAME STUDIO logo"></a>' +
-        '<ul class="foot-links">' +
-          '<li><a href="index.html#oyunlar">' + esc(t('nav.ourGames')) + '</a></li>' +
-          '<li><a href="gizlilik.html">' + esc(t('footer.privacy1')) + '</a></li>' +
-          '<li><a href="index.html#hakkimizda">' + esc(t('nav.about')) + '</a></li>' +
-          '<li><a href="kosullar.html">' + esc(t('footer.terms1')) + '</a></li>' +
-          '<li><a href="destek.html">' + esc(t('footer.support')) + '</a></li>' +
-          '<li><a href="destek.html#iletisim">' + esc(t('nav.contact')) + '</a></li>' +
-        '</ul>' +
-        '<div class="foot-sep" aria-hidden="true"></div>' +
-        '<div class="foot-right"><div class="rounds">' + social('instagram', 'Instagram', 'ig') + social('youtube', 'YouTube', 'yt') + social('tiktok', 'TikTok', 'tt') + '</div>' +
-          '<div class="copy2">© 2026 METINS GAME STUDIO<br><small>' + esc(t('footer.rights')) + '</small></div></div>' +
-      '</div>';
+    f.innerHTML = '<div class="wrap foot">' +
+        '<div><a class="brand" href="index.html"><img src="assets/img/logo.webp" width="40" height="40" alt=""><span class="brand-name">METINS <b>GAMES</b></span></a>' +
+          '<p>' + esc(t('footer.tagline')) + '</p><div class="socials">' + socialLinks() + '</div></div>' +
+        '<div><h4>' + esc(t('nav.ourGames')) + '</h4><ul>' + G().map(function (g) { return '<li><a href="' + esc(pageOf(g)) + '">' + esc(L(g.name)) + '</a></li>'; }).join('') + '</ul></div>' +
+        '<div><h4>' + esc(t('footer.studio')) + '</h4><ul><li><a href="hakkimizda.html">' + esc(t('nav.about')) + '</a></li><li><a href="haberler.html">' + esc(t('nav.news')) + '</a></li><li><a href="beta.html">' + esc(t('nav.beta')) + '</a></li><li><a href="iletisim.html#is-birligi">' + esc(t('contact.partner.t')) + '</a></li></ul></div>' +
+        '<div><h4>' + esc(t('footer.support')) + '</h4><ul><li><a href="destek.html">' + esc(t('nav.support')) + '</a></li><li><a href="iletisim.html">' + esc(t('nav.contact')) + '</a></li><li><a href="gizlilik.html">' + esc(t('footer.privacy1')) + '</a></li><li><a href="kosullar.html">' + esc(t('footer.terms1')) + '</a></li></ul></div>' +
+      '</div>' +
+      '<div class="wrap foot-bottom"><span>© ' + new Date().getFullYear() + ' METINS GAMES. ' + esc(t('footer.rights')) + '</span><span>' + esc(t('footer.made')) + '</span></div>';
   }
 
-  /* ---------- home ---------- */
-  /* ---------- home ---------- */
-  function playButton(g, cls) {
-    return g.playUrl
-      ? '<a class="btn btn-gold ' + cls + '" href="' + g.playUrl + '" target="_blank" rel="noopener">Google Play</a>'
-      : '<span class="btn btn-disabled ' + cls + '" aria-disabled="true">Google Play · ' + esc(t('card.soon')) + '</span>';
-  }
-  function store(name, icon, url) {
-    return url
-      ? '<a class="store" href="' + url + '" target="_blank" rel="noopener">' + ICONS[icon] + name + '</a>'
-      : '<span class="store off" aria-label="' + esc(name + ' · ' + t('card.soon')) + '">' + ICONS[icon] + name + '<em>' + esc(t('card.soon').toUpperCase()) + '</em></span>';
-  }
+  /* ---------- game card ---------- */
   function gameCard(g) {
-    var shots = (g.screenshots[lang] || g.screenshots.tr || []).slice(0, 3);
-    return '<article class="gcard">' +
-      '<a class="gcard-icon" href="' + g.page + '"><img loading="lazy" src="' + g.icon + '" alt="' + esc(L(g.name)) + ' ' + esc(t('card.icon')) + '"></a>' +
-      '<h3><a href="' + g.page + '">' + esc(L(g.name)) + '</a></h3>' +
-      '<p>' + esc(L(g.tagline)) + '</p>' +
-      '<div class="stores">' + store('Google Play', 'play', g.playUrl) + store('App Store', 'apple', g.appStoreUrl) + '</div>' +
-      (shots.length
-        ? '<div class="shots-mini">' + shots.map(function (x) { return '<img loading="lazy" src="' + x + '" alt="">'; }).join('') + '</div>'
-        : '<div class="shots-note">' + esc(t('card.noShots')) + '</div>') +
-      '<a class="more" href="' + g.page + '">' + esc(t('card.details')) + ' →</a>' +
+    var href = esc(pageOf(g));
+    return '<article class="gcard reveal">' +
+      '<a class="gcard-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + imgTag(L(g.cover) || L(g.hero), '', ' loading="lazy" width="960" height="540"') + '</a>' +
+      '<div class="gcard-body">' +
+        '<div class="gcard-meta">' + badge(g.status) + platforms(g) + '</div>' +
+        '<div class="gcard-text"><span class="genre">' + esc(L(g.genre)) + '</span><h3><a href="' + href + '">' + esc(L(g.name)) + '</a></h3><p>' + esc(L(g.tagline)) + '</p></div>' +
+        '<a class="btn btn-ghost btn-sm" href="' + href + '">' + esc(t('card.details')) + ' →</a>' +
+      '</div>' +
     '</article>';
   }
+  function newsCard(n) {
+    var g = n.game ? gameById(n.game) : null;
+    var pic = safeUrl(n.image) || (g ? L(g.cover) : (S().studioArt || ''));
+    return '<article class="news-card reveal">' +
+      (pic ? '<div class="news-media">' + imgTag(pic, '', ' loading="lazy"') + '</div>' : '') +
+      '<div class="news-body"><div class="news-meta"><time datetime="' + esc(n.date) + '">' + esc(fmtDate(n.date)) + '</time>' + (g ? '<span class="genre">' + esc(L(g.name)) + '</span>' : '<span class="genre">METINS GAMES</span>') + '</div>' +
+      '<h3>' + esc(L(n.title)) + '</h3><p>' + esc(L(n.text)) + '</p>' +
+      (g ? '<a class="link-arrow" href="' + esc(pageOf(g)) + '">' + esc(t('card.details')) + ' <span>→</span></a>' : '') + '</div></article>';
+  }
+
+  /* ---------- home: sinematik vitrin (stüdyo + oyunlar) ---------- */
+  var timer = null, showcaseState = null;
   function renderHome() {
-    var grid = $('#games-grid'); if (grid) grid.innerHTML = G.map(gameCard).join('');
-    var dev = $('#dev-list');
-    if (dev) dev.innerHTML = G.filter(function (g) { return g.status !== 'live'; }).map(function (g) {
-      return '<a class="dev-item reveal" href="' + g.page + '"><img loading="lazy" src="' + g.icon + '" width="64" height="64" alt=""><div><h3>' + esc(L(g.name)) + '</h3>' + statusBadge(g.status) +
-        '<p>' + esc(L(g.progress)) + '</p></div></a>';
+    var sc = $('#showcase'); if (!sc) return;
+    var games = G(), DUR = 7000;
+    var items = [{ studio: true, art: S().studioArt, name: 'METINS GAMES', tagline: t('hero.studio.d') }].concat(games.map(function (g) {
+      return { g: g, art: L(g.hero) || L(g.cover), name: L(g.name), tagline: L(g.tagline) };
+    })).filter(function (x) { return safeUrl(x.art); });
+    sc.innerHTML = '<h1 class="sr-only">METINS GAMES — ' + esc(t('hero.studio.d')) + '</h1>' +
+      '<div class="slides">' + items.map(function (it, i) {
+        return '<div class="slide' + (i === 0 ? ' on' : '') + '" aria-hidden="' + (i !== 0) + '">' + imgTag(it.art, it.name, (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1672" height="941"') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="showcase-info"><div class="wrap"><div class="si-text"></div><div class="si-ui"></div></div></div>' +
+      '<div class="showcase-nav"><div class="wrap dots" role="tablist">' + items.map(function (it, i) {
+        return '<button class="dot" type="button" role="tab" aria-current="' + (i === 0) + '" style="--dur:' + DUR + 'ms"><i></i>' + esc(it.studio ? 'METINS GAMES' : it.name) + '</button>';
+      }).join('') + '</div></div>';
+
+    var slides = $all('.slide', sc), dots = $all('.dot', sc), txt = $('.si-text', sc), ui = $('.si-ui', sc);
+    var st = showcaseState = { cur: 0, paused: false };
+    function info(it) {
+      if (it.studio) {
+        txt.innerHTML = '<span class="genre">' + esc(t('hero.studio.k')) + '</span><h2>METINS GAMES</h2><p>' + esc(it.tagline) + '</p>';
+        ui.innerHTML = '<a class="btn btn-gold" href="oyunlar.html">' + esc(t('hero2.cta')) + '</a><a class="btn btn-ghost" href="hakkimizda.html">' + esc(t('nav.about')) + '</a>';
+        return;
+      }
+      var g = it.g;
+      txt.innerHTML = '<span class="genre">' + esc(L(g.genre)) + '</span><h2>' + esc(L(g.name)) + '</h2><p>' + esc(L(g.tagline)) + '</p>';
+      ui.innerHTML = '<div class="si-meta">' + badge(g.status) + platforms(g) + '</div>' +
+        '<a class="btn btn-gold" href="' + esc(pageOf(g)) + '">' + esc(t('card.explore')) + '</a>' +
+        (g.betaOpen !== false && g.status !== 'live' ? '<a class="btn btn-ghost" href="beta.html">' + esc(t('game.beta')) + '</a>' : '');
+    }
+    function go(n) {
+      st.cur = (n + slides.length) % slides.length;
+      slides.forEach(function (s, i) { s.classList.toggle('on', i === st.cur); s.setAttribute('aria-hidden', i !== st.cur); });
+      dots.forEach(function (d, i) { d.setAttribute('aria-current', i === st.cur); d.classList.toggle('done', i < st.cur); var x = d.querySelector('i'); x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; });
+      var box = $('.showcase-info', sc); box.classList.remove('in'); void box.offsetWidth; info(items[st.cur]); box.classList.add('in');
+      schedule();
+    }
+    function schedule() { clearTimeout(timer); if (showcaseState === st && !st.paused && slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setTimeout(function () { go(st.cur + 1); }, DUR); }
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
+    if (!sc._bound) {
+      sc._bound = true;
+      sc.addEventListener('mouseenter', function () { showcaseState.paused = true; sc.classList.add('paused'); clearTimeout(timer); });
+      sc.addEventListener('mouseleave', function () { showcaseState.paused = false; sc.classList.remove('paused'); showcaseState.resume(); });
+      var x0 = null;
+      sc.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      sc.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) showcaseState.go(showcaseState.cur + (dx < 0 ? 1 : -1)); x0 = null; });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else showcaseState.resume(); });
+    }
+    st.go = go; st.resume = function () { go(st.cur); };
+    go(0);
+
+    var hg = $('#home-games'); if (hg) hg.innerHTML = games.map(gameCard).join('');
+    var hn = $('#home-news'); if (hn) hn.innerHTML = N().slice(0, 3).map(newsCard).join('');
+  }
+
+  function renderLists() {
+    var gl = $('#games-list'); if (gl) gl.innerHTML = G().map(gameCard).join('') || '<p class="empty">' + esc(t('games.empty')) + '</p>';
+    var nl = $('#news-list'); if (nl) nl.innerHTML = N().map(newsCard).join('') || '<p class="empty">' + esc(t('news.empty')) + '</p>';
+    $all('[data-social]').forEach(function (el) {
+      el.innerHTML = ['youtube', 'instagram', 'tiktok', 'x'].filter(function (k) { return safeUrl(S()[k]); }).map(function (k) {
+        var n = { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', x: 'X' }[k];
+        var handle = safeUrl(S()[k]).replace(/^https:\/\/(www\.)?[^\/]+\//, '').replace(/\/$/, '');
+        return '<a class="social big" href="' + esc(safeUrl(S()[k])) + '" target="_blank" rel="noopener">' + IC[k] + '<span><b>' + n + '</b><small>' + esc(handle) + '</small></span></a>';
+      }).join('');
+    });
+    $all('[data-mail]').forEach(function (a) { a.href = 'mailto:' + S().email + (a.getAttribute('data-mail') ? '?subject=' + encodeURIComponent(t(a.getAttribute('data-mail'))) : ''); });
+    $all('[data-text="email"]').forEach(function (el) { el.textContent = S().email; });
+    var sg = $('#support-games');
+    if (sg) sg.innerHTML = G().map(function (g) {
+      var links = [];
+      if (safeUrl(g.supportUrl)) links.push('<a href="' + esc(safeUrl(g.supportUrl)) + '" target="_blank" rel="noopener">' + esc(t('game.support')) + '</a>');
+      links.push('<a href="' + esc(bugLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.bug')) + '</a>');
+      links.push('<a href="mailto:' + esc(S().email) + '?subject=' + encodeURIComponent(L(g.name) + ' — ' + t('nav.support')) + '">' + esc(t('contact.mail')) + '</a>');
+      return '<div class="support-game">' + imgTag(g.icon, '', ' width="48" height="48" loading="lazy"') + '<div><b>' + esc(L(g.name)) + '</b>' + links.join('') + '</div></div>';
     }).join('');
-    var up = $('#updates-list');
-    if (up) up.innerHTML = U.map(function (u) {
-      var g = u.game ? gameById(u.game) : null;
-      var d = new Date(u.date + 'T12:00:00');
-      return '<article class="update reveal"><time datetime="' + u.date + '">' + d.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</time>' +
-        '<h3>' + esc(L(u.title)) + '</h3><p>' + esc(L(u.text)) + '</p>' + (g ? '<a href="' + g.page + '">' + esc(L(g.name)) + ' →</a>' : '') + '</article>';
-    }).join('');
-    $all('[data-count="games"]').forEach(function (el) { el.textContent = G.length; });
-    $all('[data-href="beta"]').forEach(function (a) { a.href = 'beta.html'; });
-    $all('[data-href="bug"]').forEach(function (a) { a.href = bugLink(null); });
-    $all('[data-href="youtube"]').forEach(function (a) { a.href = S.youtube; });
-    $all('[data-href="mail"]').forEach(function (a) { a.href = 'mailto:' + S.email; a.textContent = a.textContent || S.email; });
-    $all('[data-text="email"]').forEach(function (el) { el.textContent = S.email; });
   }
 
   /* ---------- game page ---------- */
+  function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/); return m ? m[1] : null; }
   function renderGame() {
     var root = $('#game-page'); if (!root) return;
-    var g = gameById(root.getAttribute('data-game'));
-    if (!g) { root.innerHTML = '<div class="wrap"><p>' + esc(t('game.notFound')) + '</p></div>'; return; }
-    document.title = L(g.name) + ' — METINS GAME STUDIO';
-    var shots = g.screenshots[lang] || g.screenshots.tr || [];
-    var play = playButton(g, '');
+    var id = root.getAttribute('data-game') || new URLSearchParams(location.search).get('id');
+    var g = gameById(id);
+    if (!g) { root.innerHTML = '<section class="page-head"><div class="wrap"><h1>' + esc(t('game.notFound')) + '</h1><p><a href="oyunlar.html">' + esc(t('nav.ourGames')) + ' →</a></p></div></section>'; return; }
+    document.title = L(g.name) + ' — METINS GAMES';
+    var shots = shotsOf(g).filter(safeUrl);
+    var play = safeUrl(g.playUrl), pc = safeUrl(g.pcUrl), apk = safeUrl(g.apkUrl), ios = safeUrl(g.appStoreUrl);
+    var actions = [];
+    actions.push(play ? '<a class="btn btn-dark" href="' + esc(play) + '" target="_blank" rel="noopener">' + IC.play + 'Google Play</a>' : '<span class="btn btn-disabled" aria-disabled="true">' + IC.play + 'Google Play · ' + esc(g.status === 'dev' ? t('status.dev.short') : t('status.soon.short')) + '</span>');
+    if (ios) actions.push('<a class="btn btn-dark" href="' + esc(ios) + '" target="_blank" rel="noopener">' + IC.ios + 'App Store</a>');
+    if (pc) actions.push('<a class="btn btn-ghost" href="' + esc(pc) + '"' + ext(pc) + '>' + IC.pc + esc(t('game.pc')) + '</a>');
+    if (apk) actions.push('<a class="btn btn-ghost" href="' + esc(apk) + '"' + ext(apk) + '>' + IC.download + esc(t('game.apk')) + '</a>');
+    if (g.betaOpen !== false && g.status !== 'live') actions.push('<a class="btn btn-gold" href="' + esc(betaLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a>');
+
     var links = [];
-    links.push(g.privacyUrl ? '<li><a href="' + g.privacyUrl + '"' + ext(g.privacyUrl) + '>🔒 ' + esc(t('game.privacy')) + '</a></li>' : '<li class="muted">🔒 ' + esc(t('game.privacySoon')) + '</li>');
-    if (g.termsUrl) links.push('<li><a href="' + g.termsUrl + '"' + ext(g.termsUrl) + '>📄 ' + esc(t('game.terms')) + '</a></li>');
-    if (g.website) links.push('<li><a href="' + g.website + '" target="_blank" rel="noopener">🌐 ' + esc(t('game.website')) + '</a></li>');
-    if (g.supportUrl) links.push('<li><a href="' + g.supportUrl + '" target="_blank" rel="noopener">💬 ' + esc(t('game.support')) + '</a></li>');
-    if (g.deleteUrl) links.push('<li><a href="' + g.deleteUrl + '" target="_blank" rel="noopener">🗑️ ' + esc(t('game.delete')) + '</a></li>');
-    links.push('<li><a href="' + bugLink(g) + '" target="_blank" rel="noopener">🐞 ' + esc(t('game.bug')) + '</a></li>');
+    links.push(safeUrl(g.privacyUrl) ? '<li><a href="' + esc(safeUrl(g.privacyUrl)) + '"' + ext(g.privacyUrl) + '>' + esc(t('game.privacy')) + '</a></li>' : '<li class="off">' + esc(t('game.privacySoon')) + '</li>');
+    if (safeUrl(g.termsUrl)) links.push('<li><a href="' + esc(safeUrl(g.termsUrl)) + '"' + ext(g.termsUrl) + '>' + esc(t('game.terms')) + '</a></li>');
+    if (safeUrl(g.website)) links.push('<li><a href="' + esc(safeUrl(g.website)) + '" target="_blank" rel="noopener">' + esc(t('game.website')) + '</a></li>');
+    if (safeUrl(g.supportUrl)) links.push('<li><a href="' + esc(safeUrl(g.supportUrl)) + '" target="_blank" rel="noopener">' + esc(t('game.support')) + '</a></li>');
+    if (safeUrl(g.deleteUrl)) links.push('<li><a href="' + esc(safeUrl(g.deleteUrl)) + '" target="_blank" rel="noopener">' + esc(t('game.delete')) + '</a></li>');
+    links.push('<li><a href="' + esc(bugLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.bug')) + '</a></li>');
+
+    var facts = arr(g.facts).map(function (f) { return '<dt>' + esc(L(f.k)) + '</dt><dd>' + esc(L(f.v)) + '</dd>'; }).join('');
+    if (g.version && !/Sürüm|Version/.test(facts)) facts += '<dt>' + esc(t('game.version')) + '</dt><dd>' + esc(g.version) + '</dd>';
+    var yt = ytId(g.trailer);
+    var log = arr(g.changelog).slice().sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : -1; });
+    var portrait = false;
+    if (g.shotsLayout) portrait = g.shotsLayout === 'portrait';
 
     root.innerHTML =
-      '<section class="game-hero" style="--hero:url(\'' + L(g.hero) + '\')"><div class="wrap game-hero-in">' +
-        '<a class="back" href="index.html#oyunlar">← ' + esc(t('game.back')) + '</a>' +
-        '<div class="game-title"><img class="app-icon big" src="' + g.icon + '" width="112" height="112" alt="">' +
-          '<div><h1>' + esc(L(g.name)) + '</h1>' + (g.altName ? '<p class="alt">' + esc(L(g.altName)) + '</p>' : '') + statusBadge(g.status) + '</div></div>' +
+      '<section class="game-hero"><div class="key-art">' + imgTag(L(g.hero) || L(g.cover), L(g.name), ' fetchpriority="high" width="1672" height="941"') +
+        (g.artNote ? '<span class="art-note">' + esc(L(g.artNote)) + '</span>' : '') + '</div>' +
+        '<div class="game-hero-in">' +
+        '<nav class="crumbs" aria-label="breadcrumb"><a href="index.html">' + esc(t('nav.home')) + '</a><span>/</span><a href="oyunlar.html">' + esc(t('nav.ourGames')) + '</a><span>/</span><span>' + esc(L(g.name)) + '</span></nav>' +
+        '<div class="game-id">' + (safeUrl(g.icon) ? imgTag(g.icon, '', ' class="app-icon" width="96" height="96"') : '') +
+          '<div><span class="genre">' + esc(L(g.genre)) + '</span><h1>' + esc(L(g.name)) + '</h1>' + (g.altName ? '<p class="alt">' + esc(L(g.altName)) + '</p>' : '') + '</div></div>' +
+        '<div class="slide-meta">' + badge(g.status) + platforms(g) + '</div>' +
         '<p class="lead">' + esc(L(g.tagline)) + '</p>' +
-        '<div class="actions">' + play + '<a class="btn btn-ghost" href="' + betaLink(g) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a><a class="btn btn-ghost" href="' + bugLink(g) + '" target="_blank" rel="noopener">🐞 ' + esc(t('game.bug')) + '</a></div>' +
+        '<div class="btn-row">' + actions.join('') + '</div>' +
       '</div></section>' +
-      '<section class="wrap section"><div class="cols">' +
-        '<div class="reveal"><h2>' + esc(t('game.about')) + '</h2><p class="big-text">' + esc(L(g.description)) + '</p></div>' +
-        '<aside class="panel reveal"><h3>' + esc(t('game.info')) + '</h3><dl>' + g.facts.map(function (f) { return '<dt>' + esc(L(f.k)) + '</dt><dd>' + esc(L(f.v)) + '</dd>'; }).join('') + '</dl>' +
+
+      '<section class="wrap section"><div class="game-layout">' +
+        '<div>' +
+          '<div class="reveal"><span class="eyebrow">' + esc(t('game.about')) + '</span><p class="big-text">' + esc(L(g.description)) + '</p>' +
+            (g.progress ? '<p class="muted">' + esc(L(g.progress)) + '</p>' : '') + '</div>' +
+          (yt ? '<div class="reveal" style="margin-top:48px"><span class="eyebrow">' + esc(t('game.trailer')) + '</span><div class="trailer"><button type="button" data-yt="' + yt + '" style="--poster:url(&quot;https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg&quot;)" aria-label="' + esc(t('game.trailerPlay')) + '"><span></span></button></div></div>' : '') +
+        '</div>' +
+        '<aside class="panel reveal"><h3>' + esc(t('game.info')) + '</h3><dl>' + facts + '</dl>' +
+          (L(g.requirements) ? '<h3>' + esc(t('game.req')) + '</h3><p class="req">' + esc(L(g.requirements)) + '</p>' : '') +
           '<h3>' + esc(t('game.links')) + '</h3><ul class="links">' + links.join('') + '</ul></aside>' +
       '</div></section>' +
-      '<section class="wrap section"><h2 class="reveal">' + esc(t('game.features')) + '</h2><div class="features">' +
-        g.features.map(function (f) { return '<div class="feature reveal"><span class="f-icon" aria-hidden="true">' + f.icon + '</span><h3>' + esc(L(f.title)) + '</h3><p>' + esc(L(f.text)) + '</p></div>'; }).join('') +
-      '</div></section>' +
-      '<section class="wrap section"><h2 class="reveal">' + esc(t('game.screens')) + '</h2>' +
-        (shots.length ? '<div class="shots reveal">' + shots.map(function (s, i) { return '<button class="shot" type="button" data-full="' + s + '"><img loading="lazy" src="' + s + '" alt="' + esc(L(g.name)) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
-        (g.screenshotNote ? '<p class="muted note">' + esc(L(g.screenshotNote)) + '</p>' : '') +
+
+      (arr(g.features).length ? '<section class="wrap section tight"><div class="sec-head reveal"><div><span class="eyebrow">' + esc(t('game.features')) + '</span><h2>' + esc(t('game.featuresTitle')) + '</h2></div></div><div class="features">' +
+        arr(g.features).map(function (f) { return '<div class="feature reveal"><span class="f-icon" aria-hidden="true">' + esc(f.icon || '★') + '</span><h3>' + esc(L(f.title)) + '</h3><p>' + esc(L(f.text)) + '</p></div>'; }).join('') + '</div></section>' : '') +
+
+      '<section class="wrap section tight"><div class="sec-head reveal"><div><span class="eyebrow">' + esc(t('game.screens')) + '</span><h2>' + esc(t('game.screensTitle')) + '</h2></div></div>' +
+        (shots.length ? '<div class="gallery ' + (portrait ? 'portrait' : 'landscape') + ' reveal">' + shots.map(function (s, i) { return '<button class="shot" type="button" data-i="' + i + '">' + imgTag(s, L(g.name) + ' ' + (i + 1), ' loading="lazy"') + '</button>'; }).join('') + '</div>' : '<p class="empty">' + esc(t('card.noShots')) + '</p>') +
+        (g.screenshotNote ? '<p class="note">' + esc(L(g.screenshotNote)) + '</p>' : '') +
       '</section>' +
-      '<section class="wrap section"><div class="cta reveal"><div><h2>' + esc(t('game.betaBox')) + '</h2><p>' + esc(t('game.betaBoxText')) + '</p></div>' +
-        '<a class="btn btn-gold" href="' + betaLink(g) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a></div></section>';
 
-    $all('.shot', root).forEach(function (b) { b.addEventListener('click', function () { openLightbox(b.getAttribute('data-full')); }); });
-  }
+      (log.length ? '<section class="wrap section tight"><div class="two-col"><div class="reveal"><span class="eyebrow">' + esc(t('game.changelog')) + '</span><h2>' + esc(t('game.changelogTitle')) + '</h2></div><ol class="timeline reveal">' +
+        log.map(function (c) { return '<li><b>' + esc(c.version || '') + '</b><time datetime="' + esc(c.date || '') + '">' + esc(fmtDate(c.date)) + '</time><p>' + esc(L(c.text)) + '</p></li>'; }).join('') + '</ol></div></section>' : '') +
 
-  function openLightbox(src) {
-    var lb = document.createElement('div'); lb.className = 'lightbox';
-    lb.innerHTML = '<img src="' + src + '" alt=""><button type="button" aria-label="Close">×</button>';
-    function close() { lb.remove(); document.removeEventListener('keydown', onKey); }
-    function onKey(e) { if (e.key === 'Escape') close(); }
-    lb.addEventListener('click', close); document.addEventListener('keydown', onKey);
-    document.body.appendChild(lb);
-  }
+      '<section class="wrap section tight"><div class="cta-band reveal"><div><h2>' + esc(g.status === 'live' ? t('game.supportBox') : t('game.betaBox')) + '</h2><p>' + esc(g.status === 'live' ? t('game.supportBoxText') : t('game.betaBoxText')) + '</p></div>' +
+        '<div class="btn-row">' + (g.status !== 'live' && g.betaOpen !== false ? '<a class="btn btn-gold" href="' + esc(betaLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a>' : '') +
+        '<a class="btn btn-ghost" href="iletisim.html#destek">' + esc(t('nav.support')) + '</a></div></div></section>';
 
-  /* ---------- legal / support ---------- */
-  function renderLegal() {
-    var el = $('#privacy-list'); if (!el) return;
-    el.innerHTML = G.map(function (g) {
-      return '<li class="reveal"><img src="' + g.icon + '" width="44" height="44" alt=""><div><strong>' + esc(L(g.name)) + '</strong>' +
-        (g.privacyUrl ? '<a href="' + g.privacyUrl + '"' + ext(g.privacyUrl) + '>' + esc(g.privacyUrl.replace(/^https:\/\//, '')) + '</a>' : '<span class="muted">' + esc(t('legal.notReady')) + '</span>') +
-        '</div></li>';
-    }).join('');
-  }
-  function renderSupport() {
-    var el = $('#bug-per-game');
-    if (el) el.innerHTML = G.map(function (g) { return '<a class="chip" href="' + bugLink(g) + '" target="_blank" rel="noopener"><img src="' + g.icon + '" width="24" height="24" alt="">' + esc(L(g.name)) + '</a>'; }).join('');
-    $all('[data-embed]').forEach(function (fr) {
-      var src = fr.getAttribute('data-embed') === 'beta' ? S.betaForm : S.bugForm;
-      if (fr.getAttribute('src') !== src + '?embedded=true') fr.setAttribute('src', src + '?embedded=true');
+    var all = $all('.shot', root);
+    all.forEach(function (b) { b.addEventListener('click', function () { openLightbox(shots, +b.getAttribute('data-i')); }); });
+    var tb = $('[data-yt]', root);
+    if (tb) tb.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + tb.getAttribute('data-yt') + '?autoplay=1&rel=0';
+      f.title = L(g.name) + ' — ' + t('game.trailer'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      tb.replaceWith(f);
     });
-    $all('[data-href="beta-form"]').forEach(function (a) { a.href = S.betaForm; });
-    $all('[data-href="bug-form"]').forEach(function (a) { a.href = S.bugForm; });
   }
 
-  /* No decorative scroll animations: content is visible immediately. */
-  function setupReveal() { $all('.reveal').forEach(function (e) { e.classList.remove('reveal'); }); }
-
-  function renderAll() {
-    applyStatic(); renderHeader(); renderFooter(); renderHome(); renderGame(); renderLegal(); renderSupport(); setupReveal();
+  function openLightbox(list, i) {
+    var lb = document.createElement('div'); lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = '<img alt=""><button type="button" class="lb-close" aria-label="' + esc(t('close')) + '">×</button>' +
+      (list.length > 1 ? '<button type="button" class="lb-prev" aria-label="‹">‹</button><button type="button" class="lb-next" aria-label="›">›</button>' : '');
+    var im = $('img', lb);
+    function show(n) { i = (n + list.length) % list.length; var u = safeUrl(list[i]); im.src = img(u); if (u.indexOf('media:') === 0) { im.setAttribute('data-media', u.slice(6)); resolveMedia(lb); } }
+    function close() { lb.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); }
+    lb.addEventListener('click', function (e) {
+      if (e.target.classList.contains('lb-next')) return show(i + 1);
+      if (e.target.classList.contains('lb-prev')) return show(i - 1);
+      if (e.target !== im) close();
+    });
+    document.addEventListener('keydown', onKey); document.body.appendChild(lb); show(i); $('.lb-close', lb).focus();
   }
-  document.addEventListener('DOMContentLoaded', renderAll);
+
+  /* ---------- legacy pages (beta / destek / gizlilik) ---------- */
+  function renderLegacy() {
+    var dev = $('#dev-list');
+    if (dev) dev.innerHTML = G().filter(function (g) { return g.status !== 'live'; }).map(function (g) {
+      return '<a class="dev-item" href="' + esc(pageOf(g)) + '">' + imgTag(g.icon, '', ' width="52" height="52" loading="lazy"') + '<div><h3>' + esc(L(g.name)) + '</h3>' + badge(g.status) + '<p>' + esc(L(g.progress)) + '</p></div></a>';
+    }).join('');
+    var pl = $('#privacy-list');
+    if (pl) pl.innerHTML = G().map(function (g) {
+      var u = safeUrl(g.privacyUrl);
+      return '<li>' + imgTag(g.icon, '', ' width="44" height="44" loading="lazy"') + '<div><strong>' + esc(L(g.name)) + '</strong>' +
+        (u ? '<a href="' + esc(u) + '"' + ext(u) + '>' + esc(u.replace(/^https:\/\//, '')) + '</a>' : '<span class="muted">' + esc(t('legal.notReady')) + '</span>') + '</div></li>';
+    }).join('');
+    var bp = $('#bug-per-game');
+    if (bp) bp.innerHTML = G().map(function (g) { return '<a class="chip" href="' + esc(bugLink(g)) + '" target="_blank" rel="noopener">' + imgTag(g.icon, '', ' width="26" height="26"') + esc(L(g.name)) + '</a>'; }).join('');
+    $all('[data-embed]').forEach(function (fr) {
+      var src = (fr.getAttribute('data-embed') === 'beta' ? S().betaForm : S().bugForm) + '?embedded=true';
+      if (fr.getAttribute('src') !== src) fr.setAttribute('src', src);
+    });
+    $all('[data-href="beta-form"]').forEach(function (a) { a.href = S().betaForm; });
+    $all('[data-href="bug-form"]').forEach(function (a) { a.href = S().bugForm; });
+    $all('[data-href="mail"]').forEach(function (a) { a.href = 'mailto:' + S().email; });
+  }
+
+  /* ---------- reveal + transitions ---------- */
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 }) : null;
+  function setupReveal() { $all('.reveal:not(.in)').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
+  function setupTransitions() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
+      var href = a.getAttribute('href'); if (!href || href.charAt(0) === '#' || /^(mailto:|https?:)/i.test(href)) return;
+      var u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault(); document.body.classList.add('leaving'); setTimeout(function () { location.href = a.href; }, 170);
+    });
+    window.addEventListener('pageshow', function () { document.body.classList.remove('leaving'); });
+  }
+
+  function renderAll(quiet) {
+    var y = window.scrollY;
+    applyStatic(); renderHeader(); renderFooter(); renderHome(); renderLists(); renderGame(); renderLegacy();
+    if (quiet) { $all('.reveal').forEach(function (el) { el.classList.add('in'); }); window.scrollTo(0, y); }
+    setupReveal(); resolveMedia(document); onScroll();
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    loadRemote(); renderAll(); setupTransitions();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  });
 })();
