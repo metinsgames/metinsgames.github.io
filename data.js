@@ -172,8 +172,8 @@ window.GAMES = [
      "en": "Version"
     },
     "v": {
-     "tr": "0.2.0 – kapalı beta hazırlığında",
-     "en": "0.2.0 – preparing closed beta"
+     "tr": "0.3 – kapalı beta hazırlığında",
+     "en": "0.3 – preparing closed beta"
     }
    },
    {
@@ -202,12 +202,20 @@ window.GAMES = [
    "en": "assets/img/kv-barber-boss-960.webp"
   },
   "trailer": "",
-  "version": "0.2.0",
+  "version": "0.3",
   "requirements": {
-   "tr": "Android 7.1 veya üzeri\nİnternet bağlantısı gerekmez",
-   "en": "Android 7.1 or newer\nNo internet connection required"
+   "tr": "Android 7.1 veya üzeri (32 ve 64 bit)\nOynamak için internet bağlantısı gerekmez",
+   "en": "Android 7.1 or newer (32- and 64-bit)\nNo internet connection required to play"
   },
   "changelog": [
+   {
+    "version": "0.3",
+    "date": "2026-12-01",
+    "text": {
+     "tr": "Daha fazla cihaz desteği (32 bit Android tabletler dahil), otomatik grafik kalitesi, ödüllü VIP müşteriler, şans çarkı ve ödülleri 2 kat alma seçeneği.",
+     "en": "Wider device support (including 32-bit Android tablets), automatic graphics quality, rewarded VIP customers, lucky wheel and the option to double rewards."
+    }
+   },
    {
     "version": "0.2.0",
     "date": "2026-11-29",
@@ -330,12 +338,22 @@ window.GAMES = [
    }
   ],
   "screenshots": {
-   "tr": [],
-   "en": []
+   "tr": [
+    "assets/img/fz-1.webp",
+    "assets/img/fz-2.webp",
+    "assets/img/fz-3.webp",
+    "assets/img/fz-4.webp"
+   ],
+   "en": [
+    "assets/img/fz-1.webp",
+    "assets/img/fz-2.webp",
+    "assets/img/fz-3.webp",
+    "assets/img/fz-4.webp"
+   ]
   },
   "screenshotNote": {
-   "tr": "Oyun ekran görüntüleri yakında eklenecek. Yukarıdaki görsel stüdyo tanıtım sanatıdır, oyun içi görüntü değildir.",
-   "en": "In-game screenshots coming soon. The image above is studio promo art, not an in-game screenshot."
+   "tr": "Geliştirme sürümünden gerçek oyun içi görüntüler. Son sürümde değişebilir.",
+   "en": "Real in-game shots from the development build. Subject to change."
   },
   "facts": [
    {
@@ -617,7 +635,7 @@ window.GAMES = [
    "tr": "Teknik direktör simülasyonu",
    "en": "Football coach simulator"
   },
-  "icon": "assets/img/ac-logo.webp",
+  "icon": "assets/img/ac-icon.webp",
   "logo": "assets/img/ac-logo.webp",
   "cover": {
    "tr": "assets/img/kv-angry-coach-960.webp",
@@ -803,12 +821,12 @@ window.GAMES = [
   },
   "icon": "assets/img/mp-icon.webp",
   "cover": {
-   "tr": "assets/img/mp-cover.webp",
-   "en": "assets/img/mp-cover.webp"
+   "tr": "assets/img/oa-kv-960.webp",
+   "en": "assets/img/oa-kv-960.webp"
   },
   "hero": {
-   "tr": "assets/img/mp-cover.webp",
-   "en": "assets/img/mp-cover.webp"
+   "tr": "assets/img/oa-kv.webp",
+   "en": "assets/img/oa-kv.webp"
   },
   "tagline": {
    "tr": "7 parti oyunu tek uygulamada. Arkadaş odası kur, birlikte oyna!",
@@ -969,18 +987,19 @@ window.NEWS = [
   "image": null
  },
  {
-  "id": "n1",
-  "date": "2026-11-29",
+  "id": "n-bb03",
+  "date": "2026-12-01",
   "game": "barber-boss",
   "title": {
-   "tr": "Berber Patronu 0.2.0: 15 dil ve kapalı beta hazırlığı",
-   "en": "Barber Boss 0.2.0: 15 languages and closed beta preparation"
+   "tr": "Berber Patronu 0.3 hazır: daha fazla cihaz, yeni ödüller",
+   "en": "Barber Boss 0.3 is ready: more devices, new rewards"
   },
   "text": {
-   "tr": "Oyun 15 dile çevrildi, Arapça sağdan sola yazım ve otomatik dil algılama eklendi. Google Play kapalı beta testi için test kullanıcıları aranıyor.",
-   "en": "The game now speaks 15 languages, with right-to-left Arabic and automatic language detection. We are looking for testers for the Google Play closed beta."
+   "tr": "0.3 sürümü artık 32 bit Android tabletlerde de çalışıyor ve grafik kalitesini cihaza göre otomatik ayarlıyor. Ödüllü VIP müşteriler, şans çarkı ve ödülleri 2 kat alma seçeneği eklendi. Kapalı beta için hazırlanıyor.",
+   "en": "Version 0.3 now runs on 32-bit Android tablets too and adjusts graphics quality to your device automatically. Rewarded VIP customers, a lucky wheel and the option to double rewards have been added. Preparing for closed beta."
   },
-  "image": null
+  "image": "assets/img/bb-tr-2.webp",
+  "published": true
  },
  {
   "id": "n2",
@@ -993,6 +1012,20 @@ window.NEWS = [
   "text": {
    "tr": "Tüm oyunlarımız, ortak beta katılım formu ve hata bildirme sistemi artık tek adreste.",
    "en": "All our games, a shared beta sign-up and a bug report system — now in one place."
+  },
+  "image": "assets/img/hero-1920.webp"
+ },
+ {
+  "id": "n1",
+  "date": "2026-11-29",
+  "game": "barber-boss",
+  "title": {
+   "tr": "Berber Patronu 0.2.0: 15 dil ve kapalı beta hazırlığı",
+   "en": "Barber Boss 0.2.0: 15 languages and closed beta preparation"
+  },
+  "text": {
+   "tr": "Oyun 15 dile çevrildi, Arapça sağdan sola yazım ve otomatik dil algılama eklendi. Google Play kapalı beta testi için test kullanıcıları aranıyor.",
+   "en": "The game now speaks 15 languages, with right-to-left Arabic and automatic language detection. We are looking for testers for the Google Play closed beta."
   },
   "image": null
  },
@@ -1008,7 +1041,7 @@ window.NEWS = [
    "tr": "Fındık döngüsü, araçlar, hayvancılık ve hikâye ilk demo sürümünde. Cihaz testleri devam ediyor.",
    "en": "The hazelnut loop, vehicles, livestock and story are in the first demo build. Device testing continues."
   },
-  "image": null
+  "image": "assets/img/fz-3.webp"
  }
 ];
 window.UPDATES = window.NEWS;

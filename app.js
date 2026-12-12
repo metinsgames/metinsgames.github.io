@@ -62,7 +62,10 @@
   function imgTag(src, alt, attrs) {
     var u = safeUrl(src); if (!u) return '';
     var m = u.indexOf('media:') === 0 ? ' data-media="' + esc(u.slice(6)) + '"' : '';
-    return '<img src="' + esc(img(u)) + '" alt="' + esc(alt || '') + '"' + m + (attrs || '') + '>';
+    // Büyük tanıtım görsellerinin 960 px sürümü varsa küçük ekranlar onu indirir
+    var km = /^assets\/img\/(kv-[a-z-]+|oa-kv)\.webp$/.exec(u);
+    var ss = km && !/-960$/.test(km[1]) ? ' srcset="assets/img/' + km[1] + '-960.webp 960w, ' + esc(u) + ' 1672w" sizes="100vw"' : '';
+    return '<img src="' + esc(img(u)) + '"' + ss + ' alt="' + esc(alt || '') + '"' + m + (attrs || '') + '>';
   }
   function artStyle(src, v) {
     var u = safeUrl(src); if (!u) return '';

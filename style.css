@@ -324,7 +324,7 @@ details p { color: var(--muted); margin: 12px 0 0; }
 .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .contact-card { display: flex; flex-direction: column; gap: 12px; }
 .contact-card .btn { align-self: flex-start; margin-top: auto; }
-.mail-big { font-family: var(--font-display); font-size: clamp(1.3rem, 2.6vw, 2rem); font-weight: 800; color: var(--gold-2); word-break: break-all; }
+.mail-big { display: block; font-family: var(--font); font-size: clamp(1rem, 1.35vw, 1.15rem); font-weight: 700; color: var(--gold-2); overflow-wrap: anywhere; margin: 4px 0 18px; }
 .support-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .support-game { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
 .support-game img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
