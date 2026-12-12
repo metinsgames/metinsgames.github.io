@@ -779,14 +779,14 @@ window.GAMES = [
   }
  },
  {
-  "id": "metins-party",
-  "page": "metins-party.html",
+  "id": "oyna-arkadas",
+  "page": "oyna-arkadas.html",
   "order": 5,
   "published": true,
-  "formName": "METINS PARTY",
+  "formName": "OYNA ARKADAŞ",
   "name": {
-   "tr": "METINS PARTY",
-   "en": "METINS PARTY"
+   "tr": "OYNA ARKADAŞ",
+   "en": "OYNA ARKADAŞ"
   },
   "altName": null,
   "status": "dev",
@@ -803,12 +803,12 @@ window.GAMES = [
   },
   "icon": "assets/img/mp-icon.webp",
   "cover": {
-   "tr": "assets/img/kv-metins-party-960.webp",
-   "en": "assets/img/kv-metins-party-960.webp"
+   "tr": "assets/img/mp-cover.webp",
+   "en": "assets/img/mp-cover.webp"
   },
   "hero": {
-   "tr": "assets/img/kv-metins-party.webp",
-   "en": "assets/img/kv-metins-party.webp"
+   "tr": "assets/img/mp-cover.webp",
+   "en": "assets/img/mp-cover.webp"
   },
   "tagline": {
    "tr": "7 parti oyunu tek uygulamada. Arkadaş odası kur, birlikte oyna!",
@@ -882,10 +882,7 @@ window.GAMES = [
     "assets/img/mp-6.webp"
    ]
   },
-  "screenshotNote": {
-   "tr": "Gerçek oyun içi ekranlar. Oyun içinde önceki adı olan OYNA ARKADAŞ logosu görünmektedir.",
-   "en": "Real in-game screens. The game still shows its previous name, OYNA ARKADAŞ."
-  },
+  "screenshotNote": null,
   "facts": [
    {
     "k": {
@@ -953,11 +950,7 @@ window.GAMES = [
   "supportUrl": null,
   "deleteUrl": "https://metins.web.app/oyna-arkadas/hesap-silme.html",
   "betaOpen": true,
-  "shotsLayout": "portrait",
-  "artNote": {
-   "tr": "Tanıtım görseli",
-   "en": "Key art"
-  }
+  "shotsLayout": "portrait"
  }
 ];
 window.NEWS = [
@@ -970,8 +963,8 @@ window.NEWS = [
    "en": "The new METINS GAMES website is live"
   },
   "text": {
-   "tr": "Sitemiz yenilendi: ANGRY COACH ve METINS PARTY oyunlarımız da artık burada. Her oyunun kendi tanıtım sayfası, sürüm bilgileri ve beta başvurusu var.",
-   "en": "Our website has been redesigned: ANGRY COACH and METINS PARTY are now here too. Every game has its own page, version info and beta sign-up."
+   "tr": "Sitemiz yenilendi: ANGRY COACH ve OYNA ARKADAŞ oyunlarımız da artık burada. Her oyunun kendi tanıtım sayfası, sürüm bilgileri ve beta başvurusu var.",
+   "en": "Our website has been redesigned: ANGRY COACH and OYNA ARKADAŞ are now here too. Every game has its own page, version info and beta sign-up."
   },
   "image": null
  },
