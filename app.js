@@ -140,7 +140,7 @@
     function nav(href, key, id) { return '<a href="' + href + '"' + (page === id ? ' aria-current="page"' : '') + '>' + esc(t(key)) + '</a>'; }
     h.innerHTML = '<a class="skip" href="#main">' + esc(t('skip')) + '</a>' +
       '<div class="bar wrap">' +
-        '<a class="brand" href="index.html" aria-label="METINS GAMES — ' + esc(t('nav.home')) + '"><img src="assets/img/logo.webp" width="40" height="40" alt=""><span class="brand-name">METINS <b>GAMES</b></span></a>' +
+        '<a class="brand" href="index.html" aria-label="METINS GAMES — ' + esc(t('nav.home')) + '"><img src="assets/img/brand-emblem.webp" width="98" height="40" alt=""><span class="brand-name">METINS <b>GAMES</b></span></a>' +
         '<nav id="main-nav" class="nav" aria-label="' + esc(t('nav.menu')) + '">' +
           nav('index.html', 'nav.home', 'home') + nav('oyunlar.html', 'nav.ourGames', 'games') + nav('haberler.html', 'nav.news', 'news') +
           nav('hakkimizda.html', 'nav.about', 'about') + nav('iletisim.html', 'nav.contact', 'contact') +
@@ -163,7 +163,7 @@
   function renderFooter() {
     var f = $('#site-footer'); if (!f) return;
     f.innerHTML = '<div class="wrap foot">' +
-        '<div><a class="brand" href="index.html"><img src="assets/img/logo.webp" width="40" height="40" alt=""><span class="brand-name">METINS <b>GAMES</b></span></a>' +
+        '<div><a class="brand" href="index.html"><img src="assets/img/brand-emblem.webp" width="98" height="40" alt=""><span class="brand-name">METINS <b>GAMES</b></span></a>' +
           '<p>' + esc(t('footer.tagline')) + '</p><div class="socials">' + socialLinks() + '</div></div>' +
         '<div><h4>' + esc(t('nav.ourGames')) + '</h4><ul>' + G().map(function (g) { return '<li><a href="' + esc(pageOf(g)) + '">' + esc(L(g.name)) + '</a></li>'; }).join('') + '</ul></div>' +
         '<div><h4>' + esc(t('footer.studio')) + '</h4><ul><li><a href="hakkimizda.html">' + esc(t('nav.about')) + '</a></li><li><a href="haberler.html">' + esc(t('nav.news')) + '</a></li><li><a href="beta.html">' + esc(t('nav.beta')) + '</a></li><li><a href="iletisim.html#is-birligi">' + esc(t('contact.partner.t')) + '</a></li></ul></div>' +

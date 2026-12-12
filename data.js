@@ -36,8 +36,8 @@ window.GAMES = [
   },
   "status": "beta",
   "progress": {
-   "tr": "Sürüm 0.2.0 hazır; Google Play kapalı beta testi için test kullanıcıları aranıyor.",
-   "en": "Version 0.2.0 is ready; looking for testers for the Google Play closed beta."
+   "tr": "Sürüm 0.3 hazır; Google Play kapalı beta testi için test kullanıcıları aranıyor.",
+   "en": "Version 0.3 is ready; looking for testers for the Google Play closed beta."
   },
   "genre": {
    "tr": "Berber işletme simülasyonu",
@@ -97,8 +97,8 @@ window.GAMES = [
      "en": "Goals every day"
     },
     "text": {
-     "tr": "Günlük görevler, 7 günlük giriş ödülleri, 11 başarım ve çevrim dışı kazanç.",
-     "en": "Daily quests, 7-day login rewards, 11 achievements and offline earnings."
+     "tr": "Günlük görevler, 7 günlük giriş ödülleri, 11 başarım ve şans çarkı.",
+     "en": "Daily quests, 7-day login rewards, 11 achievements and a lucky wheel."
     }
    },
    {
@@ -126,25 +126,28 @@ window.GAMES = [
   ],
   "screenshots": {
    "tr": [
-    "assets/img/bb-tr-1.webp",
-    "assets/img/bb-tr-2.webp",
-    "assets/img/bb-tr-3.webp",
-    "assets/img/bb-tr-4.webp",
-    "assets/img/bb-tr-5.webp",
-    "assets/img/bb-tr-6.webp",
-    "assets/img/bb-tr-7.webp"
+    "assets/img/st-bb-1-tr.webp",
+    "assets/img/st-bb-2-tr.webp",
+    "assets/img/st-bb-3-tr.webp",
+    "assets/img/st-bb-4-tr.webp",
+    "assets/img/st-bb-5-tr.webp",
+    "assets/img/st-bb-6-tr.webp",
+    "assets/img/st-bb-7-tr.webp"
    ],
    "en": [
-    "assets/img/bb-en-1.webp",
-    "assets/img/bb-en-2.webp",
-    "assets/img/bb-en-3.webp",
-    "assets/img/bb-en-4.webp",
-    "assets/img/bb-en-5.webp",
-    "assets/img/bb-en-6.webp",
-    "assets/img/bb-en-7.webp"
+    "assets/img/st-bb-1-en.webp",
+    "assets/img/st-bb-2-en.webp",
+    "assets/img/st-bb-3-en.webp",
+    "assets/img/st-bb-4-en.webp",
+    "assets/img/st-bb-5-en.webp",
+    "assets/img/st-bb-6-en.webp",
+    "assets/img/st-bb-7-en.webp"
    ]
   },
-  "screenshotNote": null,
+  "screenshotNote": {
+   "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir. Geliştirme sürümüdür, değişebilir.",
+   "en": "All screens are real in-game footage, framed for presentation. Development build, subject to change."
+  },
   "facts": [
    {
     "k": {
@@ -339,21 +342,21 @@ window.GAMES = [
   ],
   "screenshots": {
    "tr": [
-    "assets/img/fz-1.webp",
-    "assets/img/fz-2.webp",
-    "assets/img/fz-3.webp",
-    "assets/img/fz-4.webp"
+    "assets/img/st-fz-1-tr.webp",
+    "assets/img/st-fz-2-tr.webp",
+    "assets/img/st-fz-3-tr.webp",
+    "assets/img/st-fz-4-tr.webp"
    ],
    "en": [
-    "assets/img/fz-1.webp",
-    "assets/img/fz-2.webp",
-    "assets/img/fz-3.webp",
-    "assets/img/fz-4.webp"
+    "assets/img/st-fz-1-en.webp",
+    "assets/img/st-fz-2-en.webp",
+    "assets/img/st-fz-3-en.webp",
+    "assets/img/st-fz-4-en.webp"
    ]
   },
   "screenshotNote": {
-   "tr": "Geliştirme sürümünden gerçek oyun içi görüntüler. Son sürümde değişebilir.",
-   "en": "Real in-game shots from the development build. Subject to change."
+   "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir. Geliştirme sürümüdür, değişebilir.",
+   "en": "All screens are real in-game footage, framed for presentation. Development build, subject to change."
   },
   "facts": [
    {
@@ -723,25 +726,25 @@ window.GAMES = [
   ],
   "screenshots": {
    "tr": [
-    "assets/img/ac-1.webp",
-    "assets/img/ac-2.webp",
-    "assets/img/ac-3.webp",
-    "assets/img/ac-4.webp",
-    "assets/img/ac-5.webp",
-    "assets/img/ac-6.webp"
+    "assets/img/st-ac-1-tr.webp",
+    "assets/img/st-ac-2-tr.webp",
+    "assets/img/st-ac-3-tr.webp",
+    "assets/img/st-ac-4-tr.webp",
+    "assets/img/st-ac-5-tr.webp",
+    "assets/img/st-ac-6-tr.webp"
    ],
    "en": [
-    "assets/img/ac-1.webp",
-    "assets/img/ac-2.webp",
-    "assets/img/ac-3.webp",
-    "assets/img/ac-4.webp",
-    "assets/img/ac-5.webp",
-    "assets/img/ac-6.webp"
+    "assets/img/st-ac-1-en.webp",
+    "assets/img/st-ac-2-en.webp",
+    "assets/img/st-ac-3-en.webp",
+    "assets/img/st-ac-4-en.webp",
+    "assets/img/st-ac-5-en.webp",
+    "assets/img/st-ac-6-en.webp"
    ]
   },
   "screenshotNote": {
-   "tr": "Geliştirme sürümünden gerçek oyun içi görüntüler.",
-   "en": "Real in-game screenshots from the development build."
+   "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir. Geliştirme sürümüdür, değişebilir.",
+   "en": "All screens are real in-game footage, framed for presentation. Development build, subject to change."
   },
   "facts": [
    {
@@ -884,23 +887,26 @@ window.GAMES = [
   ],
   "screenshots": {
    "tr": [
-    "assets/img/mp-1.webp",
-    "assets/img/mp-2.webp",
-    "assets/img/mp-3.webp",
-    "assets/img/mp-4.webp",
-    "assets/img/mp-5.webp",
-    "assets/img/mp-6.webp"
+    "assets/img/st-oa-1-tr.webp",
+    "assets/img/st-oa-2-tr.webp",
+    "assets/img/st-oa-3-tr.webp",
+    "assets/img/st-oa-4-tr.webp",
+    "assets/img/st-oa-5-tr.webp",
+    "assets/img/st-oa-6-tr.webp"
    ],
    "en": [
-    "assets/img/mp-1.webp",
-    "assets/img/mp-2.webp",
-    "assets/img/mp-3.webp",
-    "assets/img/mp-4.webp",
-    "assets/img/mp-5.webp",
-    "assets/img/mp-6.webp"
+    "assets/img/st-oa-1-en.webp",
+    "assets/img/st-oa-2-en.webp",
+    "assets/img/st-oa-3-en.webp",
+    "assets/img/st-oa-4-en.webp",
+    "assets/img/st-oa-5-en.webp",
+    "assets/img/st-oa-6-en.webp"
    ]
   },
-  "screenshotNote": null,
+  "screenshotNote": {
+   "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir. Geliştirme sürümüdür, değişebilir.",
+   "en": "All screens are real in-game footage, framed for presentation. Development build, subject to change."
+  },
   "facts": [
    {
     "k": {
@@ -1013,7 +1019,7 @@ window.NEWS = [
    "tr": "Tüm oyunlarımız, ortak beta katılım formu ve hata bildirme sistemi artık tek adreste.",
    "en": "All our games, a shared beta sign-up and a bug report system — now in one place."
   },
-  "image": "assets/img/hero-1920.webp"
+  "image": "assets/img/brand-logo-960.webp"
  },
  {
   "id": "n1",

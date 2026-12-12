@@ -90,7 +90,7 @@ p { margin: 0 0 1em; }
 body:not([data-hero]) main { padding-top: var(--head-h); }
 .bar { height: 100%; display: flex; align-items: center; gap: 28px; }
 .brand { display: flex; align-items: center; gap: 12px; flex: none; }
-.brand img { width: 40px; height: 40px; border-radius: 10px; }
+.brand img { height: 40px; width: auto; filter: drop-shadow(0 0 10px rgba(139, 92, 246, .35)); }
 .brand-name { font-family: var(--font-display); font-weight: 800; font-size: 1.08rem; letter-spacing: .14em; line-height: 1; }
 .brand-name b { color: var(--gold); font-weight: 800; }
 .nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
