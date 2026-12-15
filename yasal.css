@@ -1,0 +1,21 @@
+/* Oyunlara ait yasal ve destek sayfaları (gizlilik, koşullar, destek, hesap silme). Renkler style.css'ten gelir. */
+.yasal-geri { display: inline-block; margin-bottom: 14px; color: var(--gold-2); text-decoration: none; }
+.legal-text { max-width: 980px; }
+.legal-text h2 { font-size: 1.5rem; margin: 2em 0 .6em; }
+.legal-text > :first-child h2:first-child, .legal-text > h2:first-child { margin-top: 0; }
+.legal-text h3 { margin: 1.5em 0 .4em; }
+.legal-text li { margin-bottom: .5em; }
+.legal-text a { color: var(--gold-2); overflow-wrap: anywhere; }
+.legal-text .toc { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 28px; }
+.legal-text .bilgi { border: 1px solid var(--line); border-left: 3px solid var(--gold-2); border-radius: 8px; background: var(--surface); padding: 16px 20px; margin: 18px 0; }
+.legal-text .tablo { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; }
+.legal-text table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .92rem; }
+.legal-text th, .legal-text td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.legal-text tr:last-child td { border-bottom: 0; }
+.legal-text form.req { display: grid; gap: 16px; margin-top: 16px; }
+.legal-text form.req .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.legal-text form.req label { display: grid; gap: 6px; font-size: .95rem; }
+.legal-text form.req label.check { display: flex; align-items: flex-start; gap: 10px; }
+.legal-text form.req input:not([type=checkbox]), .legal-text form.req select, .legal-text form.req textarea { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.legal-text form.req option { color: #111; }
+@media (max-width: 640px) { .legal-text form.req .row { grid-template-columns: 1fr; } }

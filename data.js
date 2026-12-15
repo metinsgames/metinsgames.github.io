@@ -1,5 +1,5 @@
 /* METINS GAMES — site verisi (yedek / varsayılan).
- * Site açılırken önce bu veri gösterilir; ardından yönetim panelinde (metins-admin.web.app/admin) kaydedilen
+ * Site açılırken önce bu veri gösterilir; ardından yönetim panelinde kaydedilen
  * güncel veri Firestore'dan okunur ve bunun yerine kullanılır. Yeni oyun ve haber eklemek için kod düzenlemek
  * gerekmez: panelde "Web Sitesi" bölümünü kullanın.
  * Google Play bağlantısını oyun gerçekten yayınlanmadan eklemeyin (playUrl: null "Çok yakında" gösterir).
@@ -440,14 +440,14 @@ window.GAMES = [
   "altName": null,
   "status": "soon",
   "progress": {
-   "tr": "Google Play'de yakında. Mevcut sitesi yayında.",
-   "en": "Coming soon to Google Play. Its website is already live."
+   "tr": "Google Play'de yakında.",
+   "en": "Coming soon to Google Play."
   },
   "genre": {
    "tr": "Kart toplama ve futbol",
    "en": "Card collecting football"
   },
-  "icon": "https://metins.web.app/football/assets/icon.png",
+  "icon": "assets/img/mf-icon.png",
   "hero": {
    "tr": "assets/img/kv-metins-football.webp",
    "en": "assets/img/kv-metins-football.webp"
@@ -530,23 +530,23 @@ window.GAMES = [
   ],
   "screenshots": {
    "tr": [
-    "https://metins.web.app/football/assets/card-metins.jpg",
-    "https://metins.web.app/football/assets/card-anil.jpg",
-    "https://metins.web.app/football/assets/card-sefer.jpg",
-    "https://metins.web.app/football/assets/card-aksel.jpg",
-    "https://metins.web.app/football/assets/card-elvos.jpg"
+    "assets/img/mf-card-metins.jpg",
+    "assets/img/mf-card-anil.jpg",
+    "assets/img/mf-card-sefer.jpg",
+    "assets/img/mf-card-aksel.jpg",
+    "assets/img/mf-card-elvos.jpg"
    ],
    "en": [
-    "https://metins.web.app/football/assets/card-metins.jpg",
-    "https://metins.web.app/football/assets/card-anil.jpg",
-    "https://metins.web.app/football/assets/card-sefer.jpg",
-    "https://metins.web.app/football/assets/card-aksel.jpg",
-    "https://metins.web.app/football/assets/card-elvos.jpg"
+    "assets/img/mf-card-metins.jpg",
+    "assets/img/mf-card-anil.jpg",
+    "assets/img/mf-card-sefer.jpg",
+    "assets/img/mf-card-aksel.jpg",
+    "assets/img/mf-card-elvos.jpg"
    ]
   },
   "screenshotNote": {
-   "tr": "Oyundaki Creator İkon kartlarından örnekler (görseller oyunun mevcut sitesinden).",
-   "en": "Examples of in-game Creator Icon cards (images from the game's existing website)."
+   "tr": "Oyundaki Creator İkon kartlarından örnekler.",
+   "en": "Examples of in-game Creator Icon cards."
   },
   "facts": [
    {
@@ -581,11 +581,11 @@ window.GAMES = [
    }
   ],
   "playUrl": null,
-  "website": "https://metins.web.app/football/",
-  "privacyUrl": "https://metins.web.app/football/privacy.html",
-  "termsUrl": "https://metins.web.app/football/terms.html",
-  "supportUrl": "https://metins.web.app/football/support.html",
-  "deleteUrl": "https://metins.web.app/football/delete-account.html",
+  "website": null,
+  "privacyUrl": "metins-football-gizlilik.html",
+  "termsUrl": "metins-football-kosullar.html",
+  "supportUrl": "metins-football-destek.html",
+  "deleteUrl": "metins-football-hesap-silme.html",
   "order": 3,
   "published": true,
   "platforms": [
@@ -968,11 +968,11 @@ window.GAMES = [
   "playUrl": null,
   "pcUrl": null,
   "apkUrl": null,
-  "website": "https://metins.web.app/oyna-arkadas/",
-  "privacyUrl": "https://metins.web.app/oyna-arkadas/gizlilik.html",
-  "termsUrl": "kosullar.html",
-  "supportUrl": null,
-  "deleteUrl": "https://metins.web.app/oyna-arkadas/hesap-silme.html",
+  "website": null,
+  "privacyUrl": "oyna-arkadas-gizlilik.html",
+  "termsUrl": "oyna-arkadas-kosullar.html",
+  "supportUrl": "oyna-arkadas-destek.html",
+  "deleteUrl": "oyna-arkadas-hesap-silme.html",
   "betaOpen": true,
   "shotsLayout": "portrait"
  }
