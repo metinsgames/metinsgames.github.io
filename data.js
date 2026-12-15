@@ -532,16 +532,12 @@ window.GAMES = [
    "tr": [
     "assets/img/mf-card-metins.jpg",
     "assets/img/mf-card-anil.jpg",
-    "assets/img/mf-card-sefer.jpg",
-    "assets/img/mf-card-aksel.jpg",
-    "assets/img/mf-card-elvos.jpg"
+    "assets/img/mf-card-sefer.jpg"
    ],
    "en": [
     "assets/img/mf-card-metins.jpg",
     "assets/img/mf-card-anil.jpg",
-    "assets/img/mf-card-sefer.jpg",
-    "assets/img/mf-card-aksel.jpg",
-    "assets/img/mf-card-elvos.jpg"
+    "assets/img/mf-card-sefer.jpg"
    ]
   },
   "screenshotNote": {
