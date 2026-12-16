@@ -28,7 +28,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}</style>
 <main>
 <nav><a href="privacy_tr.html" hreflang="tr" lang="tr">Türkçe</a></nav>
 <h1>Barber Boss (Berber Patronu) Privacy Policy</h1>
-<p><strong>Effective date:</strong> 16 December 2026</p>
+<p><strong>Effective date:</strong> 17 December 2026</p>
 <p>This policy explains which data is processed, by whom and why, when you use <strong>Barber Boss</strong> (Turkish name: Berber Patronu, Android package: <code>com.metinsgames.barbertycoon</code>) on Android and iOS (the "Game"). It also serves as the information notice under the Turkish Personal Data Protection Law No. 6698 ("KVKK") Art. 10 and the EU General Data Protection Regulation ("GDPR").</p>
 
 <h2>1. Data controller</h2>
@@ -41,11 +41,14 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}</style>
 <ul>
 <li>Your progress (cash, gems, businesses, levels, settings) is stored in the app's private storage on your phone and protected against tampering with a checksum.</li>
 <li>The Game can be played offline. Your progress is not sent to us.</li>
+<li>If you have turned on your phone's own backup (Google or iCloud), the save may be included in your personal backup. We have no access to it.</li>
+<li>On Android, if you have made a purchase, the Game downloads a list of refunded purchases from Google Firebase and looks for its own purchase in it on your phone. No purchase or player information is sent to us; during the download Google sees your IP address, as with any internet connection. The list contains only irreversible digests of refunded purchase codes; it contains no name, account or order number.</li>
 </ul>
 <h3>2.2. No account and no server</h3>
 <ul>
 <li>This version has <strong>no player accounts</strong>. You are not asked for a name, email address or password.</li>
 <li>We do <strong>not</strong> run a game or payment server. Your gem balance, purchases and progress are not kept on a server of ours.</li>
+<li>The stores and the ad mediation service give us statistics such as download counts, sales and ad revenue totals, and crash records. We keep them in our admin panel as daily totals and technical error descriptions; these records do not contain your name, account or order number.</li>
 <li>The app contains the Firebase Authentication library, but this version does not use it. Firebase Analytics data collection is switched off.</li>
 <li>If an account or server feature is switched on later, this policy will be updated first.</li>
 </ul>
@@ -55,7 +58,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}</style>
 <ul>
 <li>Ads are served through the <strong>Unity LevelPlay</strong> mediation service from the <strong>ironSource Ads</strong> and <strong>Unity Ads</strong> networks. <strong>Google AdMob</strong> (Google Mobile Ads SDK) is present in the app as a fallback network; in the older 0.2 closed test version, ads come from AdMob.</li>
 <li><strong>Rewarded ads</strong> are always optional; they only play when you tap an ad button.</li>
-<li><strong>Interstitial ads</strong> are never shown in the first 10 minutes, are at least 5 minutes apart and only appear at natural pauses. "Remove Ads" switches them off.</li>
+<li><strong>Interstitial ads</strong> are never shown in the first 10 minutes, are at least 5 minutes apart and only appear at natural pauses. "Remove Ads" switches off all ads, including rewarded ads; the rewards are then given without an ad, with the same waiting times.</li>
 <li>Ad networks process the advertising ID, IP address (for approximate location), device information, ad interactions, app usage, purchase information and diagnostics under their own policies. The Game does not ask for location permission. So that a reward goes to the right player, a random installation number created by the Game is also sent to the ad mediation service (Unity LevelPlay); it does not contain your name or contact details.</li>
 <li>In the <strong>EEA, the UK and Switzerland</strong> a Google UMP consent form is shown on first launch.</li>
 <li>On <strong>iOS</strong> Apple's App Tracking Transparency prompt is shown before ads start. If you decline, the whole Game stays playable and your advertising ID is not shared with ad networks.</li>
@@ -97,12 +100,13 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}</style>
 <li><strong>Game save on your phone:</strong> until you uninstall the Game or reset progress.</li>
 <li><strong>Support emails:</strong> until your request is settled and as long as needed for legal claims. You can ask us to delete them.</li>
 <li><strong>Store sales reports:</strong> the period required by tax and commercial law.</li>
+<li><strong>Digests in the refund list:</strong> as long as needed to prevent a refunded item from being used again.</li>
 <li><strong>Ad network data:</strong> the period set in each company's own policy.</li>
 </ul>
 
 <h2>6. Deleting your data</h2>
 <ul>
-<li>This version has no account and we keep no record of you on a server, so there is no account to delete.</li>
+<li>This version has no player account, so there is no account to delete. The only game record that may remain with us is the digest of an Android purchase you had refunded, which does not show who you are (see 2.1).</li>
 <li>You can delete the progress on your phone with the reset progress option in <strong>Settings</strong> or by uninstalling the Game.</li>
 <li>To have your support messages deleted, email <a href="mailto:catalbas123@gmail.com">catalbas123@gmail.com</a>; we answer within 30 days at the latest.</li>
 </ul>
@@ -116,7 +120,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}</style>
 </ul>
 
 <h2>8. International transfers</h2>
-<p>Google (AdMob, Google Play), Apple and Unity (LevelPlay, ironSource, Unity Ads, Unity IAP) may process data on servers outside Türkiye (mainly in the USA and the EU). These companies process data under their own policies and appropriate safeguards such as the EU Standard Contractual Clauses.</p>
+<p>Google (AdMob, Google Play, Firebase), Apple and Unity (LevelPlay, ironSource, Unity Ads, Unity IAP) may process data on servers outside Türkiye (mainly in the USA and the EU). These companies process data under their own policies and appropriate safeguards such as the EU Standard Contractual Clauses.</p>
 
 <h2>9. Your rights</h2>
 <h3>GDPR</h3>
