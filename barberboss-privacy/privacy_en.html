@@ -56,13 +56,13 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}</style>
 <li>Ads are served through the <strong>Unity LevelPlay</strong> mediation service from the <strong>ironSource Ads</strong> and <strong>Unity Ads</strong> networks. <strong>Google AdMob</strong> (Google Mobile Ads SDK) is present in the app as a fallback network; in the older 0.2 closed test version, ads come from AdMob.</li>
 <li><strong>Rewarded ads</strong> are always optional; they only play when you tap an ad button.</li>
 <li><strong>Interstitial ads</strong> are never shown in the first 10 minutes, are at least 5 minutes apart and only appear at natural pauses. "Remove Ads" switches them off.</li>
-<li>Ad networks process the advertising ID, IP address (for approximate location), device information, ad interactions and diagnostics under their own policies. The Game does not ask for location permission.</li>
+<li>Ad networks process the advertising ID, IP address (for approximate location), device information, ad interactions, app usage, purchase information and diagnostics under their own policies. The Game does not ask for location permission.</li>
 <li>In the <strong>EEA, the UK and Switzerland</strong> a Google UMP consent form is shown on first launch.</li>
 <li>On <strong>iOS</strong> Apple's App Tracking Transparency prompt is shown before ads start. If you decline, the whole Game stays playable and your advertising ID is not shared with ad networks.</li>
 <li>You can change your personalised ads choice at any time in the Game's <strong>Settings</strong>. You can reset or delete your Android advertising ID in your phone settings.</li>
 </ul>
 <h3>2.5. In-app purchases</h3>
-<p>Payments are handled by Google Play Billing or the Apple App Store (StoreKit); <strong>your card details never reach us</strong>. To deliver the item, the Game processes the store's order details on your phone with Unity IAP; Unity services may send technical diagnostics to Unity while doing so. The stores may give us sales reports with details such as order number, product, amount and country.</p>
+<p>Payments are handled by Google Play Billing or the Apple App Store (StoreKit); <strong>your card details never reach us</strong>. To deliver the item, the Game processes the store's order details with Unity IAP. During a purchase Unity receives the product, price and transaction details, an installation or session identifier, device and diagnostic information, and the country derived from the IP address. It uses these to run the service, avoid counting a transaction twice and provide sales reports. The stores may give us sales reports with details such as order number, product, amount and country.</p>
 <h3>2.6. What we do not collect</h3>
 <p>Name, phone number, postal address, payment card, precise location, contacts, photos, microphone, messages.</p>
 
