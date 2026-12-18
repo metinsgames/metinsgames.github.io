@@ -6,7 +6,7 @@
  * status: 'live' yayında, 'beta' beta, 'soon' çok yakında, 'dev' geliştirme aşamasında
  */
 window.SITE = {
-  "email": "catalbas123@gmail.com",
+  "email": "catalbasmetins@gmail.com",
   "youtube": "https://www.youtube.com/@metinss",
   "instagram": "https://www.instagram.com/metinscatalbas/",
   "tiktok": "https://www.tiktok.com/@metinscatalbas",
