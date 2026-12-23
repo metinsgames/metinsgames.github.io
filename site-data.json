@@ -125,8 +125,7 @@
      "assets/img/st-bb-3-tr.webp",
      "assets/img/st-bb-4-tr.webp",
      "assets/img/st-bb-5-tr.webp",
-     "assets/img/st-bb-6-tr.webp",
-     "assets/img/st-bb-7-tr.webp"
+     "assets/img/st-bb-6-tr.webp"
     ],
     "en": [
      "assets/img/st-bb-1-en.webp",
@@ -134,13 +133,12 @@
      "assets/img/st-bb-3-en.webp",
      "assets/img/st-bb-4-en.webp",
      "assets/img/st-bb-5-en.webp",
-     "assets/img/st-bb-6-en.webp",
-     "assets/img/st-bb-7-en.webp"
+     "assets/img/st-bb-6-en.webp"
     ]
    },
    "screenshotNote": {
-    "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir. Geliştirme sürümüdür, değişebilir.",
-    "en": "All screens are real in-game footage, framed for presentation. Development build, subject to change."
+    "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir.",
+    "en": "All screens are real in-game footage, framed for presentation."
    },
    "facts": [
     {
