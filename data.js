@@ -34,10 +34,10 @@ window.GAMES = [
    "tr": "Barber Boss",
    "en": "Berber Patronu"
   },
-  "status": "beta",
+  "status": "live",
   "progress": {
-   "tr": "Sürüm 0.3 hazır; Google Play kapalı beta testi için test kullanıcıları aranıyor.",
-   "en": "Version 0.3 is ready; looking for testers for the Google Play closed beta."
+   "tr": "Google Play ve App Store'da yayında. iPhone için 0.4 güncellemesi yakında.",
+   "en": "Out now on Google Play and the App Store. The 0.4 update for iPhone is coming soon."
   },
   "genre": {
    "tr": "Berber işletme simülasyonu",
@@ -155,8 +155,8 @@ window.GAMES = [
      "en": "Platform"
     },
     "v": {
-     "tr": "Android",
-     "en": "Android"
+     "tr": "Android, iPhone",
+     "en": "Android, iPhone"
     }
    },
    {
@@ -175,8 +175,8 @@ window.GAMES = [
      "en": "Version"
     },
     "v": {
-     "tr": "0.3 – kapalı beta hazırlığında",
-     "en": "0.3 – preparing closed beta"
+     "tr": "Android 0.4 · iPhone 0.3",
+     "en": "Android 0.4 · iPhone 0.3"
     }
    },
    {
@@ -190,7 +190,8 @@ window.GAMES = [
     }
    }
   ],
-  "playUrl": null,
+  "playUrl": "https://play.google.com/store/apps/details?id=com.metinsgames.barbertycoon",
+  "appStoreUrl": "https://apps.apple.com/tr/app/barber-boss-berber-patronu/id6846544587",
   "website": null,
   "privacyUrl": "barberboss-privacy/",
   "termsUrl": "kosullar.html",
@@ -198,19 +199,28 @@ window.GAMES = [
   "order": 1,
   "published": true,
   "platforms": [
-   "android"
+   "android",
+   "ios"
   ],
   "cover": {
    "tr": "assets/img/kv-barber-boss-960.webp",
    "en": "assets/img/kv-barber-boss-960.webp"
   },
   "trailer": "",
-  "version": "0.3",
+  "version": "0.4",
   "requirements": {
-   "tr": "Android 7.1 veya üzeri (32 ve 64 bit)\nOynamak için internet bağlantısı gerekmez",
-   "en": "Android 7.1 or newer (32- and 64-bit)\nNo internet connection required to play"
+   "tr": "Android 7.1 veya üzeri (32 ve 64 bit)\niPhone: iOS 15 veya üzeri\nOynamak için internet bağlantısı gerekmez",
+   "en": "Android 7.1 or newer (32- and 64-bit)\niPhone: iOS 15 or newer\nNo internet connection required to play"
   },
   "changelog": [
+   {
+    "version": "0.4",
+    "date": "2026-12-22",
+    "text": {
+     "tr": "Yeni makas, tarak, fön makinesi ve koltuklar; aletler artık elde görünüyor. Çırak çay ikram ediyor ve koltukları siliyor. Duyurular bölümü, yeni simgeler ve birçok küçük düzeltme.",
+     "en": "New scissors, comb, hair dryer and chairs; tools are now visible in hand. The apprentice serves tea and wipes the seats. News section, new icons and many small fixes."
+    }
+   },
    {
     "version": "0.3",
     "date": "2026-12-01",
@@ -228,7 +238,7 @@ window.GAMES = [
     }
    }
   ],
-  "betaOpen": true,
+  "betaOpen": false,
   "pcUrl": null,
   "apkUrl": null,
   "shotsLayout": "portrait",
