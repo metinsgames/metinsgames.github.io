@@ -219,3 +219,7 @@ Object.assign(window.I18N.en, {
   'hero.studio.k': 'Independent game studio',
   'hero.studio.d': 'From Türkiye to the world: original, fun games for mobile and PC.'
 });
+Object.assign(window.I18N.tr, { 'world.hint': 'Sürükle, döndür', 'world.alt': 'oyunun 3D tanıtım maketi', 'game.genre': 'Tür' });
+Object.assign(window.I18N.en, { 'world.hint': 'Drag to rotate', 'world.alt': '3D promotional model of the game', 'game.genre': 'Genre' });
+Object.assign(window.I18N.tr, { 'slides.label': 'Oyunlarımız', 'slides.pause': 'Kaymayı durdur', 'slides.play': 'Kaymayı başlat' });
+Object.assign(window.I18N.en, { 'slides.label': 'Our games', 'slides.pause': 'Pause the slideshow', 'slides.play': 'Play the slideshow' });

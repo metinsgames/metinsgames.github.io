@@ -67,11 +67,6 @@
     var ss = km && !/-960$/.test(km[1]) ? ' srcset="assets/img/' + km[1] + '-960.webp 960w, ' + esc(u) + ' 1672w" sizes="100vw"' : '';
     return '<img src="' + esc(img(u)) + '"' + ss + ' alt="' + esc(alt || '') + '"' + m + (attrs || '') + '>';
   }
-  function artStyle(src, v) {
-    var u = safeUrl(src); if (!u) return '';
-    var m = u.indexOf('media:') === 0 ? ' data-media="' + esc(u.slice(6)) + '" data-media-var="' + (v || '--art') + '"' : '';
-    return ' style="' + (v || '--art') + ':url(&quot;' + esc(img(u)) + '&quot;)"' + m;
-  }
 
   /* ---------- güncel veri (panel) ---------- */
   function valid(d) { return d && Array.isArray(d.games) && Array.isArray(d.news) && d.site && typeof d.site === 'object'; }
@@ -152,7 +147,6 @@
     btn.addEventListener('click', function () { var o = navEl.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); document.body.style.overflow = o ? 'hidden' : ''; });
     $all('[data-lang]', h).forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
   }
-  function onScroll() { var h = $('#site-header'); if (h) h.classList.toggle('scrolled', window.scrollY > 24); }
 
   function socialLinks(cls) {
     return ['youtube', 'instagram', 'tiktok', 'x'].filter(function (k) { return safeUrl(S()[k]); }).map(function (k) {
@@ -172,82 +166,213 @@
       '<div class="wrap foot-bottom"><span>© ' + new Date().getFullYear() + ' METINS GAMES. ' + esc(t('footer.rights')) + '</span><span>' + esc(t('footer.made')) + '</span></div>';
   }
 
+  /* ---------- 3D dünyalar ---------- */
+  /* krom: telefonun ekran köşeleri (sol üst, sağ üst, sağ alt, sol alt; yüzde), her dönme karesi için. Bu oyunlarda görselin ekranı deliktir, altında oynanış videosu döner:
+     assets/3d/<id>.mp4, <id>-ekran.webp, delikli görsel <id>-d-800/1600.webp, metal zemin <id>-zemin.webp. */
+  /* Her oyunun kendi rengi ve 3D dünyası. Görseller: assets/3d/<id>-800.webp, -1600.webp; dönme kareleri assets/3d/<id>/00.avif… */
+  var WORLDS = {
+    'barber-boss': { field: '#ffc93c', krom: [[43.4,11.5,77.5,18.4,70,86.4,34.9,81.4],[43.4,11.5,77.2,18.4,69.9,86.3,35,81.5],[43.4,11.5,76.9,18.5,69.8,86.3,35.2,81.5],[43.4,11.4,76.6,18.5,69.8,86.2,35.4,81.6],[43.4,11.4,76.3,18.6,69.7,86.2,35.6,81.6],[43.4,11.4,76,18.6,69.6,86.1,35.8,81.7],[43.5,11.4,75.7,18.7,69.5,86.1,36,81.7],[43.5,11.3,75.4,18.7,69.3,86,36.2,81.8],[43.5,11.3,75.1,18.8,69.2,86,36.5,81.8],[43.6,11.3,74.7,18.8,69.1,85.9,36.7,81.9],[43.6,11.3,74.4,18.8,69,85.9,36.9,81.9],[43.7,11.2,74,18.9,68.8,85.8,37.2,82],[43.7,11.2,73.7,18.9,68.7,85.8,37.5,82],[43.8,11.2,73.3,19,68.5,85.7,37.7,82.1],[43.8,11.2,72.9,19,68.4,85.7,38,82.2],[43.9,11.1,72.6,19,68.2,85.6,38.3,82.2],[44,11.1,72.2,19.1,68,85.6,38.5,82.3],[44,11.1,71.8,19.1,67.9,85.5,38.9,82.3],[44.1,11.1,71.4,19.1,67.7,85.5,39.1,82.3],[44.2,11.1,71,19.2,67.5,85.4,39.5,82.4],[44.3,11,70.6,19.2,67.3,85.4,39.8,82.4],[44.4,11,70.2,19.3,67.1,85.3,40.1,82.5],[44.5,11,69.8,19.3,66.9,85.3,40.4,82.5],[44.5,10.9,69.3,19.3,66.7,85.2,40.8,82.6],[44.6,10.9,68.9,19.4,66.5,85.2,41.1,82.6],[44.8,10.9,68.5,19.4,66.3,85.1,41.5,82.7],[44.9,10.9,68,19.4,66.1,85.1,41.8,82.7]] },
+    'findik-zamani': { field: '#8ed3f0', yatay: true, krom: [[26.7,21,90.2,12.5,95.4,50.4,31,58.6],[26.6,21,89.9,12.6,95.2,50.3,30.9,58.6],[26.4,21,89.6,12.7,95,50.3,30.9,58.7],[26.3,20.9,89.3,12.8,94.7,50.3,30.9,58.7],[26.2,20.9,89,12.8,94.4,50.3,30.9,58.7],[26.1,20.8,88.7,12.9,94.2,50.3,30.8,58.8],[26.1,20.8,88.4,13,93.9,50.2,30.8,58.8],[26,20.8,88.1,13.1,93.6,50.2,30.8,58.8],[25.9,20.7,87.8,13.1,93.3,50.2,30.9,58.8],[25.9,20.7,87.4,13.2,93,50.2,30.9,58.9],[25.8,20.6,87,13.3,92.6,50.2,30.9,58.9],[25.8,20.6,86.7,13.3,92.3,50.1,30.9,58.9],[25.8,20.5,86.3,13.4,92,50.1,31,58.9],[25.7,20.5,86,13.5,91.6,50.1,31,59],[25.7,20.4,85.6,13.6,91.2,50.1,31.1,59],[25.7,20.4,85.2,13.6,90.9,50.1,31.1,59],[25.7,20.4,84.8,13.7,90.5,50.1,31.2,59],[25.7,20.3,84.4,13.8,90.1,50,31.3,59],[25.7,20.3,84,13.8,89.7,50,31.4,59.1],[25.8,20.2,83.6,13.9,89.3,50,31.4,59.1],[25.8,20.2,83.1,13.9,88.9,50,31.5,59.1],[25.9,20.1,82.7,14,88.5,50,31.6,59.1],[25.9,20.1,82.3,14.1,88,50,31.8,59.2],[26,20,81.8,14.1,87.6,49.9,31.9,59.2],[26,20,81.4,14.2,87.1,49.9,32,59.2],[26.1,19.9,80.9,14.3,86.7,49.9,32.1,59.3],[26.2,19.9,80.5,14.3,86.2,49.9,32.3,59.3]] },
+    'metins-football': { field: '#5b2fc9', dark: true, yatay: true, krom: [[26.7,21,90.2,12.5,95.4,50.4,31,58.6],[26.6,21,89.9,12.6,95.2,50.3,30.9,58.6],[26.4,21,89.6,12.7,95,50.3,30.9,58.7],[26.3,20.9,89.3,12.8,94.7,50.3,30.9,58.7],[26.2,20.9,89,12.8,94.4,50.3,30.9,58.7],[26.1,20.8,88.7,12.9,94.2,50.3,30.8,58.8],[26.1,20.8,88.4,13,93.9,50.2,30.8,58.8],[26,20.8,88.1,13.1,93.6,50.2,30.8,58.8],[25.9,20.7,87.8,13.1,93.3,50.2,30.9,58.8],[25.9,20.7,87.4,13.2,93,50.2,30.9,58.9],[25.8,20.6,87,13.3,92.6,50.2,30.9,58.9],[25.8,20.6,86.7,13.3,92.3,50.1,30.9,58.9],[25.8,20.5,86.3,13.4,92,50.1,31,58.9],[25.7,20.5,86,13.5,91.6,50.1,31,59],[25.7,20.4,85.6,13.6,91.2,50.1,31.1,59],[25.7,20.4,85.2,13.6,90.9,50.1,31.1,59],[25.7,20.4,84.8,13.7,90.5,50.1,31.2,59],[25.7,20.3,84.4,13.8,90.1,50,31.3,59],[25.7,20.3,84,13.8,89.7,50,31.4,59.1],[25.8,20.2,83.6,13.9,89.3,50,31.4,59.1],[25.8,20.2,83.1,13.9,88.9,50,31.5,59.1],[25.9,20.1,82.7,14,88.5,50,31.6,59.1],[25.9,20.1,82.3,14.1,88,50,31.8,59.2],[26,20,81.8,14.1,87.6,49.9,31.9,59.2],[26,20,81.4,14.2,87.1,49.9,32,59.2],[26.1,19.9,80.9,14.3,86.7,49.9,32.1,59.3],[26.2,19.9,80.5,14.3,86.2,49.9,32.3,59.3]] },
+    'angry-coach': { field: '#ff7a59', yatay: true, perde: true, krom: [[26.7,21,90.2,12.5,95.4,50.4,31,58.6],[26.6,21,89.9,12.6,95.2,50.3,30.9,58.6],[26.4,21,89.6,12.7,95,50.3,30.9,58.7],[26.3,20.9,89.3,12.8,94.7,50.3,30.9,58.7],[26.2,20.9,89,12.8,94.4,50.3,30.9,58.7],[26.1,20.8,88.7,12.9,94.2,50.3,30.8,58.8],[26.1,20.8,88.4,13,93.9,50.2,30.8,58.8],[26,20.8,88.1,13.1,93.6,50.2,30.8,58.8],[25.9,20.7,87.8,13.1,93.3,50.2,30.9,58.8],[25.9,20.7,87.4,13.2,93,50.2,30.9,58.9],[25.8,20.6,87,13.3,92.6,50.2,30.9,58.9],[25.8,20.6,86.7,13.3,92.3,50.1,30.9,58.9],[25.8,20.5,86.3,13.4,92,50.1,31,58.9],[25.7,20.5,86,13.5,91.6,50.1,31,59],[25.7,20.4,85.6,13.6,91.2,50.1,31.1,59],[25.7,20.4,85.2,13.6,90.9,50.1,31.1,59],[25.7,20.4,84.8,13.7,90.5,50.1,31.2,59],[25.7,20.3,84.4,13.8,90.1,50,31.3,59],[25.7,20.3,84,13.8,89.7,50,31.4,59.1],[25.8,20.2,83.6,13.9,89.3,50,31.4,59.1],[25.8,20.2,83.1,13.9,88.9,50,31.5,59.1],[25.9,20.1,82.7,14,88.5,50,31.6,59.1],[25.9,20.1,82.3,14.1,88,50,31.8,59.2],[26,20,81.8,14.1,87.6,49.9,31.9,59.2],[26,20,81.4,14.2,87.1,49.9,32,59.2],[26.1,19.9,80.9,14.3,86.7,49.9,32.1,59.3],[26.2,19.9,80.5,14.3,86.2,49.9,32.3,59.3]] },
+    'oyna-arkadas': { field: '#ffa9d0', perde: true, krom: [[41.4,15.8,75,21.2,67.8,85.9,33.5,81.2],[41.3,15.8,74.7,21.2,67.7,85.9,33.6,81.3],[41.2,15.7,74.4,21.2,67.6,85.8,33.6,81.3],[41.1,15.7,74.1,21.3,67.5,85.8,33.6,81.4],[41,15.7,73.8,21.3,67.3,85.7,33.7,81.4],[40.9,15.7,73.5,21.4,67.2,85.7,33.8,81.5],[40.8,15.6,73.2,21.4,67,85.6,33.8,81.5],[40.8,15.6,72.9,21.4,66.9,85.6,33.9,81.6],[40.7,15.6,72.5,21.4,66.8,85.5,34,81.7],[40.6,15.6,72.2,21.5,66.6,85.5,34.1,81.7],[40.6,15.5,71.9,21.5,66.4,85.5,34.2,81.8],[40.5,15.5,71.5,21.6,66.3,85.4,34.3,81.8],[40.5,15.5,71.2,21.6,66.1,85.4,34.4,81.9],[40.5,15.4,70.8,21.6,65.9,85.3,34.5,82],[40.4,15.4,70.5,21.6,65.7,85.3,34.7,82],[40.4,15.4,70.1,21.7,65.5,85.2,34.8,82.1],[40.4,15.4,69.7,21.7,65.4,85.2,35,82.1],[40.3,15.3,69.4,21.7,65.2,85.2,35.1,82.2],[40.3,15.3,69,21.8,65,85.1,35.3,82.2],[40.3,15.3,68.6,21.8,64.8,85.1,35.5,82.3],[40.3,15.3,68.2,21.8,64.6,85,35.6,82.4],[40.3,15.2,67.8,21.9,64.3,85,35.8,82.4],[40.3,15.2,67.4,21.9,64.1,85,36,82.5],[40.3,15.2,67,21.9,63.9,84.9,36.2,82.5],[40.4,15.1,66.6,21.9,63.7,84.9,36.5,82.6],[40.4,15.1,66.2,21.9,63.5,84.8,36.7,82.6],[40.4,15.1,65.8,22,63.2,84.8,36.9,82.7]] }
+  };
+  var FRAMES = 27, SWING = 26; /* kare sayısı ve iki yana dönüş açısı */
+  function worldOf(g) { return g && Object.prototype.hasOwnProperty.call(WORLDS, g.id) ? WORLDS[g.id] : null; }
+  function fieldAttr(g, cls) { var w = worldOf(g) || { field: '#2b1963', dark: true }; return ' class="' + cls + ' field' + (w.dark ? ' field-dark' : '') + (w.krom ? ' krom' : '') + (w.perde ? ' krom-perde' : '') + '" style="--field:' + w.field + (w.krom ? ';--zemin:url(assets/3d/' + g.id + '-zemin.webp);--zemin-s:url(assets/3d/' + g.id + '-zemin-s.webp)' : '') + '"'; }
+  function worldImg(g, sizes, big, wait) {
+    var f = 'assets/3d/' + g.id + (big && worldOf(g).krom ? '-d-' : '-');
+    var html = '<img src="' + f + '800.webp" srcset="' + f + '800.webp 800w, ' + f + '1600.webp 1600w" sizes="' + sizes + '" width="1600" height="1504" alt="' + (big ? esc(L(g.name) + ' — ' + t('world.alt')) : '') + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' draggable="false">';
+    return wait ? html.replace(' src=', ' data-src=').replace(' srcset=', ' data-srcset=').replace(' fetchpriority="high"', '') : html;
+  }
+  function heroArt(g, wait) {
+    if (!worldOf(g)) return '<div class="key-art">' + imgTag(L(g.hero) || L(g.cover), L(g.name), (wait ? ' loading="lazy"' : ' fetchpriority="high"') + ' width="1672" height="941"') + '</div>';
+    return '<div class="world" data-world="' + esc(g.id) + '"' + (wait ? ' data-wait' : '') + '>' +
+      (worldOf(g).krom ? '<div class="ekran' + (worldOf(g).yatay ? ' yatay' : '') + '"><video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" ' + (wait ? 'data-poster' : 'poster') + '="assets/3d/' + g.id + '-ekran.webp" data-src="assets/3d/' + g.id + '.mp4"></video></div>' : '') +
+      worldImg(g, '(max-width: 860px) 110vw, 62vw', true, wait) +
+      '<span class="world-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 12c0-2.8 4-5 9-5s9 2.2 9 5-4 5-9 5M12 17l3-3M12 17l3 3"/></svg>' + esc(t('world.hint')) + '</span></div>';
+  }
+  /** Telefonun ekranı: videoyu görseldeki ekranın dört köşesine oturtur (matrix3d) ve yalnızca görünürken oynatır. */
+  function setupEkran(el) {
+    var box = $('.ekran', el), v = box && $('video', box); if (!v || el._e) return;
+    var q = WORLDS[el.getAttribute('data-world')].krom, wide = box.classList.contains('yatay'), at = (FRAMES - 1) / 2, seen = false, c = navigator.connection || {};
+    var calm = c.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function fit(i) {
+      if (i != null) at = i;
+      var W = el.clientWidth / 100, H = el.clientHeight / 100, p = q[at].map(function (n, k) { return n * (k % 2 ? H : W); }); if (!W) return;
+      var x0 = p[0], y0 = p[1], x1 = p[2], y1 = p[3], x2 = p[4], y2 = p[5], x3 = p[6], y3 = p[7];
+      var ax = x1 - x2, ay = y1 - y2, bx = x3 - x2, by = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, d = ax * by - bx * ay, g = (sx * by - bx * sy) / d, h = (ax * sy - sx * ay) / d, w = wide ? 960 : 540, z = wide ? 540 : 960;
+      box.style.transform = 'matrix3d(' + [(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + h * x3) / z, (y3 - y0 + h * y3) / z, 0, h / z, 0, 0, 1, 0, x0, y0, 0, 1].map(function (n) { return n.toFixed(8); }).join(',') + ')';
+    }
+    function play() {
+      var s = el.closest('.slide'), on = seen && !calm && !document.hidden && (!s || s.classList.contains('on'));
+      if (!on) return v.pause();
+      if (v.hasAttribute('data-src')) { v.src = v.getAttribute('data-src'); v.removeAttribute('data-src'); }
+      v.muted = true; var r = v.play(); if (r && r.catch) r.catch(function () {});
+    }
+    el._e = { fit: fit, play: play }; fit();
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(el); else window.addEventListener('resize', function () { fit(); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; play(); }, { threshold: .15 }).observe(el); else { seen = true; play(); }
+    document.addEventListener('visibilitychange', play);
+  }
+  /** Sürükleyince dünyayı döndürür. Kareler sayfa açıldıktan sonra iner; veri tasarrufu veya az hareket isteyenlerde sabit görsel kalır. */
+  function setupWorld(el) {
+    var id = el.getAttribute('data-world'), c = navigator.connection || {};
+    if (el._w || c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el._w = true;
+    var mid = (FRAMES - 1) / 2, imgs = [], cv = document.createElement('canvas'), cx = cv.getContext('2d'), cur = mid, goal = mid, raf = 0, drag = null, last = -1;
+    var dir = 'assets/3d/' + id + '/' + (innerWidth < 860 ? 's' : 'l') + '/';
+    function load(i) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { imgs[i] = im; ok(); }; im.onerror = no; im.src = dir + (i < 10 ? '0' : '') + i + '.avif'; }); }
+    function draw() {
+      var i = Math.max(0, Math.min(FRAMES - 1, Math.round(cur)));
+      if (i !== last && imgs[i]) { cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(imgs[i], 0, 0, cv.width, cv.height); last = i; if (el._e) el._e.fit(i); }
+    }
+    function tick() {
+      cur += (goal - cur) * (drag ? .35 : .1); draw();
+      var rest = !drag && goal === mid && Math.abs(cur - mid) < .3;
+      el.classList.toggle('spinning', !rest);
+      raf = Math.abs(goal - cur) > .02 && !rest ? requestAnimationFrame(tick) : 0;
+      if (rest) { cur = mid; if (el._e) el._e.fit(mid); last = -1; }
+    }
+    function to(f) { goal = Math.max(0, Math.min(FRAMES - 1, f)); if (!raf) raf = requestAnimationFrame(tick); }
+    function start() {
+      cv.width = imgs[mid].naturalWidth; cv.height = imgs[mid].naturalHeight; cv.setAttribute('aria-hidden', 'true'); el.appendChild(cv); draw(); el.classList.add('ready');
+      el.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, f: cur }; el.classList.add('touched'); try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+      el.addEventListener('pointermove', function (e) { if (drag) to(drag.f + (e.clientX - drag.x) / el.clientWidth * FRAMES * 1.3); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { el.addEventListener(n, function () { if (drag) { drag = null; to(goal); } }); });
+      /* Bir kez hafifçe salınır; dönebildiği anlaşılır */
+      var seq = [mid - 5, mid + 5, mid];
+      (function step() { if (drag || el.classList.contains('touched') || !seq.length) return; to(seq.shift()); setTimeout(step, 620); })();
+    }
+    function go() {
+      load(mid).then(function () { var all = []; for (var i = 0; i < FRAMES; i++) if (i !== mid) all.push(load(i)); return Promise.all(all); }).then(function () { if (document.contains(el)) start(); }).catch(function () {});
+    }
+    var idle = window.requestIdleCallback || function (f) { setTimeout(f, 400); };
+    if (document.readyState === 'complete') idle(go); else window.addEventListener('load', function () { idle(go); });
+  }
+
+  /* ---------- mağaza düğmeleri ---------- */
+  function isApple() { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+  function stores(g) {
+    var play = safeUrl(g.playUrl), ios = safeUrl(g.appStoreUrl), b = [];
+    b.push(play ? '<a class="btn btn-dark store" href="' + esc(play) + '" target="_blank" rel="noopener">' + IC.play + 'Google Play</a>' : '<span class="btn btn-disabled" aria-disabled="true">' + IC.play + 'Google Play · ' + esc(g.status === 'dev' ? t('status.dev.short') : t('status.soon.short')) + '</span>');
+    if (ios) b.push('<a class="btn btn-dark store" href="' + esc(ios) + '" target="_blank" rel="noopener">' + IC.ios + 'App Store</a>');
+    if (isApple()) b.reverse();
+    return b;
+  }
+  function meta(g) { return '<div class="meta">' + badge(g.status) + platforms(g) + '</div>'; }
+
   /* ---------- game card ---------- */
   function gameCard(g) {
     var href = esc(pageOf(g));
-    return '<article class="gcard reveal">' +
-      '<a class="gcard-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + imgTag(L(g.cover) || L(g.hero), '', ' loading="lazy" width="960" height="540"') + '</a>' +
-      '<div class="gcard-body">' +
-        '<div class="gcard-meta">' + badge(g.status) + platforms(g) + '</div>' +
-        '<div class="gcard-text"><span class="genre">' + esc(L(g.genre)) + '</span><h3><a href="' + href + '">' + esc(L(g.name)) + '</a></h3><p>' + esc(L(g.tagline)) + '</p></div>' +
-        '<a class="btn btn-ghost btn-sm" href="' + href + '">' + esc(t('card.details')) + ' →</a>' +
-      '</div>' +
+    return '<article' + fieldAttr(g, 'gcard') + '>' +
+      '<div class="gcard-body"><h3><a href="' + href + '">' + esc(L(g.name)) + '</a></h3><p>' + esc(L(g.tagline)) + '</p>' + meta(g) + '</div>' +
+      (worldOf(g) ? '<div class="world">' + worldImg(g, '(max-width: 640px) 88vw, 600px') + '</div>' : '<div class="key-art">' + imgTag(L(g.cover) || L(g.hero), '', ' loading="lazy" width="960" height="540"') + '</div>') +
     '</article>';
   }
   function newsCard(n) {
-    var g = n.game ? gameById(n.game) : null;
-    var pic = safeUrl(n.image) || (g ? L(g.cover) : (S().studioArt || ''));
-    return '<article class="news-card reveal">' +
-      (pic ? '<div class="news-media">' + imgTag(pic, '', ' loading="lazy"') + '</div>' : '') +
-      '<div class="news-body"><div class="news-meta"><time datetime="' + esc(n.date) + '">' + esc(fmtDate(n.date)) + '</time>' + (g ? '<span class="genre">' + esc(L(g.name)) + '</span>' : '<span class="genre">METINS GAMES</span>') + '</div>' +
-      '<h3>' + esc(L(n.title)) + '</h3><p>' + esc(L(n.text)) + '</p>' +
-      (g ? '<a class="link-arrow" href="' + esc(pageOf(g)) + '">' + esc(t('card.details')) + ' <span>→</span></a>' : '') + '</div></article>';
+    var g = n.game ? gameById(n.game) : null, own = safeUrl(n.image);
+    var pic = worldOf(g) ? '<div' + fieldAttr(g, 'news-media') + '><div class="world">' + worldImg(g, '172px') + '</div></div>'
+      : '<div class="news-media field field-dark">' + imgTag(own || (g ? L(g.cover) : 'assets/img/brand-logo-960.webp'), '', ' loading="lazy"') + '</div>';
+    return '<article class="news-card">' + pic +
+      '<div class="news-body"><div class="news-meta"><time datetime="' + esc(n.date) + '">' + esc(fmtDate(n.date)) + '</time>' + (g ? '<a class="genre" href="' + esc(pageOf(g)) + '">' + esc(L(g.name)) + '</a>' : '') + '</div>' +
+      '<h3>' + esc(L(n.title)) + '</h3><p>' + esc(L(n.text)) + '</p></div></article>';
   }
 
-  /* ---------- home: sinematik vitrin (stüdyo + oyunlar) ---------- */
-  var timer = null, showcaseState = null;
+  /* ---------- home: yayındaki oyun + diğer dünyalar ---------- */
+  function heroFacts(g) {
+    return arr(g.facts).filter(function (f) { return /^(Fiyat|Dil)$/.test(f && f.k && f.k.tr || ''); }).map(function (f) { return esc(L(f.v)); }).join(' · ');
+  }
+  function slideHtml(g, first) {
+    var facts = heroFacts(g), live = g.status === 'live';
+    return '<div' + fieldAttr(g, 'slide hero' + (first ? ' on' : '')) + (first ? '' : ' inert') + ' data-slide="' + esc(g.id) + '" role="group" aria-roledescription="slide" aria-label="' + esc(L(g.name)) + '"><div class="wrap hero-in"><div class="hero-text">' +
+        '<div class="hero-id">' + (safeUrl(g.icon) ? imgTag(g.icon, '', ' class="app-icon" width="68" height="68"') : '') + (live ? badge(g.status) : meta(g)) + '</div>' +
+        '<h2>' + esc(L(g.name)) + '</h2><p class="lead">' + esc(L(g.tagline)) + '</p>' +
+        (live
+          ? '<div class="btn-row">' + stores(g).join('') + '</div>' + (facts ? '<p class="hero-facts">' + facts + '</p>' : '') + '<a class="link-arrow" href="' + esc(pageOf(g)) + '">' + esc(t('card.explore')) + ' <span>→</span></a>'
+          : '<div class="btn-row"><a class="btn btn-dark" href="' + esc(pageOf(g)) + '">' + esc(t('card.explore')) + '</a></div>') +
+      '</div>' + heroArt(g, !first) + '</div></div>';
+  }
   function renderHome() {
     var sc = $('#showcase'); if (!sc) return;
-    var games = G(), DUR = 7000;
-    var items = [{ studio: true, art: S().studioArt, name: 'METINS GAMES', tagline: t('hero.studio.d') }].concat(games.map(function (g) {
-      return { g: g, art: L(g.hero) || L(g.cover), name: L(g.name), tagline: L(g.tagline) };
-    })).filter(function (x) { return safeUrl(x.art); });
+    var games = G(), g = games.filter(function (x) { return x.status === 'live'; })[0] || games[0]; if (!g) return;
+    var rest = games.filter(function (x) { return x !== g; }), all = [g].concat(rest);
+    if (slides) { slides.stop(); slides = null; }
     sc.innerHTML = '<h1 class="sr-only">METINS GAMES — ' + esc(t('hero.studio.d')) + '</h1>' +
-      '<div class="slides">' + items.map(function (it, i) {
-        return '<div class="slide' + (i === 0 ? ' on' : '') + '" aria-hidden="' + (i !== 0) + '">' + imgTag(it.art, it.name, (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1672" height="941"') + '</div>';
-      }).join('') + '</div>' +
-      '<div class="showcase-info"><div class="wrap"><div class="si-text"></div><div class="si-ui"></div></div></div>' +
-      '<div class="showcase-nav"><div class="wrap dots" role="tablist">' + items.map(function (it, i) {
-        return '<button class="dot" type="button" role="tab" aria-current="' + (i === 0) + '" style="--dur:' + DUR + 'ms"><i></i>' + esc(it.studio ? 'METINS GAMES' : it.name) + '</button>';
-      }).join('') + '</div></div>';
-
-    var slides = $all('.slide', sc), dots = $all('.dot', sc), txt = $('.si-text', sc), ui = $('.si-ui', sc);
-    var st = showcaseState = { cur: 0, paused: false };
-    function info(it) {
-      if (it.studio) {
-        txt.innerHTML = '<span class="genre">' + esc(t('hero.studio.k')) + '</span><h2>METINS GAMES</h2><p>' + esc(it.tagline) + '</p>';
-        ui.innerHTML = '<a class="btn btn-gold" href="oyunlar.html">' + esc(t('hero2.cta')) + '</a><a class="btn btn-ghost" href="hakkimizda.html">' + esc(t('nav.about')) + '</a>';
-        return;
-      }
-      var g = it.g;
-      txt.innerHTML = '<span class="genre">' + esc(L(g.genre)) + '</span><h2>' + esc(L(g.name)) + '</h2><p>' + esc(L(g.tagline)) + '</p>';
-      ui.innerHTML = '<div class="si-meta">' + badge(g.status) + platforms(g) + '</div>' +
-        '<a class="btn btn-gold" href="' + esc(pageOf(g)) + '">' + esc(t('card.explore')) + '</a>' +
-        (g.betaOpen !== false && g.status !== 'live' ? '<a class="btn btn-ghost" href="beta.html">' + esc(t('game.beta')) + '</a>' : '');
-    }
-    function go(n) {
-      st.cur = (n + slides.length) % slides.length;
-      slides.forEach(function (s, i) { s.classList.toggle('on', i === st.cur); s.setAttribute('aria-hidden', i !== st.cur); });
-      dots.forEach(function (d, i) { d.setAttribute('aria-current', i === st.cur); d.classList.toggle('done', i < st.cur); var x = d.querySelector('i'); x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; });
-      var box = $('.showcase-info', sc); box.classList.remove('in'); void box.offsetWidth; info(items[st.cur]); box.classList.add('in');
-      schedule();
-    }
-    function schedule() { clearTimeout(timer); if (showcaseState === st && !st.paused && slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setTimeout(function () { go(st.cur + 1); }, DUR); }
-    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
-    if (!sc._bound) {
-      sc._bound = true;
-      sc.addEventListener('mouseenter', function () { showcaseState.paused = true; sc.classList.add('paused'); clearTimeout(timer); });
-      sc.addEventListener('mouseleave', function () { showcaseState.paused = false; sc.classList.remove('paused'); showcaseState.resume(); });
-      var x0 = null;
-      sc.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-      sc.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) showcaseState.go(showcaseState.cur + (dx < 0 ? 1 : -1)); x0 = null; });
-      document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else showcaseState.resume(); });
-    }
-    st.go = go; st.resume = function () { go(st.cur); };
-    go(0);
-
-    var hg = $('#home-games'); if (hg) hg.innerHTML = games.map(gameCard).join('');
+      '<div class="slides" role="region" aria-roledescription="carousel" aria-label="' + esc(t('slides.label')) + '"><div class="slides-view">' + all.map(function (x, i) { return slideHtml(x, !i); }).join('') + '</div>' +
+      (all.length > 1 ? '<div class="slides-nav"><div class="wrap">' + all.map(function (x, i) {
+        return '<button type="button" class="slide-tab" aria-label="' + esc(L(x.name)) + '"' + (i ? '' : ' aria-current="true"') + '>' + imgTag(x.icon, '', ' width="48" height="48"') + '<i></i></button>';
+      }).join('') + '<button type="button" class="slide-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" fill="currentColor" d="M7 5h3.6v14H7zM13.400 5H17v14h-3.600z"/><path class="p2" fill="currentColor" d="M8 5l11 7-11 7z"/></svg></button></div></div>' : '') + '</div>';
+    if (all.length > 1) slides = setupSlides($('.slides', sc));
+    var hg = $('#home-games'); if (hg) hg.innerHTML = rest.map(gameCard).join('');
     var hn = $('#home-news'); if (hn) hn.innerHTML = N().slice(0, 3).map(newsCard).join('');
+  }
+  /** Ana sayfadaki oyunlar sırayla soldan kayarak gelir. Süreyi etkin simgenin altındaki çubuk (CSS animasyonu) tutar; çubuk dolunca sıradaki oyun gelir.
+      Sahne çevrilirken, düğmelerin üstündeyken, alan ekranda değilken ve durdur düğmesine basılınca bekler. Az hareket isteyenlerde kendiliğinden kaymaz. */
+  var slides = null, slideAt = null, slideOff = false, slideTouched = false;
+  function setupSlides(root) {
+    var els = $all('.slide', root), tabs = $all('.slide-tab', root), nav = $('.slides-nav', root), pause = $('.slide-pause', root), n = els.length, now = 0, busy = false, dead = false, holds = {}, later = 0;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 860;
+    function hold(k, v) { holds[k] = v; root.classList.toggle('hold', Object.keys(holds).some(function (x) { return holds[x]; })); }
+    function prime(i) {
+      var im = $('.world img', els[i]), v = $('video[data-poster]', els[i]); if (!im) return Promise.resolve();
+      if (v) { v.poster = v.getAttribute('data-poster'); v.removeAttribute('data-poster'); }
+      if (im.hasAttribute('data-src')) { im.loading = 'eager'; im.srcset = im.getAttribute('data-srcset'); im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); }
+      return im.decode ? Promise.race([im.decode().catch(function () {}), new Promise(function (ok) { setTimeout(ok, 700); })]) : Promise.resolve();
+    }
+    /* Dönme kareleri yalnızca görülen oyun için iner; telefonda ancak ziyaretçi bir sahneye dokunduysa */
+    function wake(i) {
+      var w = $('.world[data-wait]', els[i]); if (!w || calm) return;
+      if (!small || slideTouched) { w.removeAttribute('data-wait'); w.classList.remove('tap'); setupWorld(w); return; }
+      if (w.classList.contains('tap')) return;
+      w.classList.add('tap'); w.addEventListener('pointerdown', function () { slideTouched = true; wake(i); }, { once: true });
+    }
+    function paint() {
+      tabs.forEach(function (b, i) { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      nav.classList.toggle('field-dark', els[now].classList.contains('field-dark')); slideAt = els[now].getAttribute('data-slide');
+      els.forEach(function (x) { var w = $('.world', x); if (w && w._e) w._e.play(); });
+    }
+    function settle(a, b) { var w = $('.world', a); a.classList.remove('on'); if (w && w._e) w._e.play(); a.inert = true; b.inert = false; busy = false; wake(now); prime((now + 1) % n); }
+    function go(i, back) {
+      if (busy || dead || i === now) return; busy = true;
+      prime(i).then(function () {
+        if (dead) return;
+        var a = els[now], b = els[i]; now = i; b.classList.add('on'); paint();
+        if (calm || !b.animate) return settle(a, b);
+        var o = { duration: 850, easing: 'cubic-bezier(.6, 0, .15, 1)' }, d = back ? 100 : -100;
+        a.animate([{ transform: 'none' }, { transform: 'translateX(' + -d + '%)' }], o);
+        var m = b.animate([{ transform: 'translateX(' + d + '%)' }, { transform: 'none' }], o); m.onfinish = m.oncancel = function () { if (!dead) settle(a, b); };
+      });
+    }
+    function step(d) { go((now + d + n) % n, d < 0); }
+    function label() { pause.setAttribute('aria-label', t(slideOff ? 'slides.play' : 'slides.pause')); root.classList.toggle('off', slideOff); }
+    tabs.forEach(function (b, i) { b.addEventListener('click', function () { go(i, i < now); }); });
+    pause.addEventListener('click', function () { slideOff = !slideOff; label(); }); label();
+    root.addEventListener('animationend', function (e) { if (e.animationName === 'slide-fill') step(1); });
+    root.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') hold('over', !!e.target.closest('.btn-row, .link-arrow')); });
+    root.addEventListener('pointerleave', function () { hold('over', false); });
+    root.addEventListener('focusin', function (e) { hold('focus', e.target.matches(':focus-visible') && !!e.target.closest('.slide')); });
+    root.addEventListener('focusout', function () { hold('focus', false); });
+    /* Sahneye dokununca bekler, bırakınca 3 saniye sonra sürer. Sahnenin dışında parmakla kaydırınca oyun değişir. */
+    var from = null;
+    root.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.world')) { clearTimeout(later); hold('drag', true); slideTouched = true; }
+      else if (e.pointerType !== 'mouse' && !e.target.closest('.slides-nav')) from = { x: e.clientX, y: e.clientY };
+    });
+    function up(e) {
+      if (holds.drag) { clearTimeout(later); later = setTimeout(function () { hold('drag', false); }, 3000); }
+      if (from && e.type === 'pointerup') { var x = e.clientX - from.x, y = e.clientY - from.y; if (Math.abs(x) > 46 && Math.abs(x) > Math.abs(y) * 1.5) step(x > 0 ? 1 : -1); }
+      from = null;
+    }
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    var io = window.IntersectionObserver ? new IntersectionObserver(function (en) { hold('away', !en[en.length - 1].isIntersecting); }, { threshold: .35 }) : null;
+    if (io) io.observe(root);
+    /* Dil değişince ya da güncel veri gelince ziyaretçi baktığı oyunda kalır */
+    els.forEach(function (el, i) { if (i && el.getAttribute('data-slide') === slideAt) { els[0].classList.remove('on'); els[0].inert = true; now = i; el.classList.add('on'); el.inert = false; prime(i); wake(i); } });
+    paint();
+    function begin() { if (dead) return; prime((now + 1) % n); if (!calm) root.classList.add('auto'); }
+    if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin);
+    return { stop: function () { dead = true; clearTimeout(later); if (io) io.disconnect(); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('load', begin); } };
   }
 
   function renderLists() {
@@ -273,6 +398,9 @@
   }
 
   /* ---------- game page ---------- */
+  /* Panelde seçilen emoji → aynı anlamda 3D simge. Listede olmayan emoji olduğu gibi gösterilir. */
+  var ICON3D = { '✂': 'makas', '👥': 'insanlar', '🏪': 'dukkan', '🎁': 'hediye', '🌍': 'dunya', '📶': 'cevrimdisi', '🌰': 'findik', '🌦': 'hava', '🚜': 'traktor', '🐄': 'inek', '📜': 'parsomen', '🏡': 'ev', '🃏': 'kartlar', '📋': 'pano', '🥅': 'kale', '🏆': 'kupa', '🤝': 'tokalasma', '☁': 'bulut', '⚽': 'top', '🧠': 'beyin', '📣': 'megafon', '🏟': 'stadyum', '🎲': 'zar', '🏠': 'ev', '🤖': 'robot', '🎙': 'mikrofon', '💬': 'sohbet', '🔒': 'kalkan', '✏': 'kalem', '◆': 'kupa', '⚖': 'kalkan' };
+  function icon3d(e) { var n = ICON3D[String(e || '').replace(/\uFE0F/g, '')]; return n ? '<img src="assets/3d/simge/' + n + '.webp" width="104" height="104" alt="" loading="lazy">' : esc(e || '★'); }
   function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/); return m ? m[1] : null; }
   function renderGame() {
     var root = $('#game-page'); if (!root) return;
@@ -281,13 +409,11 @@
     if (!g) { root.innerHTML = '<section class="page-head"><div class="wrap"><h1>' + esc(t('game.notFound')) + '</h1><p><a href="oyunlar.html">' + esc(t('nav.ourGames')) + ' →</a></p></div></section>'; return; }
     document.title = L(g.name) + ' — METINS GAMES';
     var shots = shotsOf(g).filter(safeUrl);
-    var play = safeUrl(g.playUrl), pc = safeUrl(g.pcUrl), apk = safeUrl(g.apkUrl), ios = safeUrl(g.appStoreUrl);
-    var actions = [];
-    actions.push(play ? '<a class="btn btn-dark" href="' + esc(play) + '" target="_blank" rel="noopener">' + IC.play + 'Google Play</a>' : '<span class="btn btn-disabled" aria-disabled="true">' + IC.play + 'Google Play · ' + esc(g.status === 'dev' ? t('status.dev.short') : t('status.soon.short')) + '</span>');
-    if (ios) actions.push('<a class="btn btn-dark" href="' + esc(ios) + '" target="_blank" rel="noopener">' + IC.ios + 'App Store</a>');
+    var pc = safeUrl(g.pcUrl), apk = safeUrl(g.apkUrl), beta = g.betaOpen !== false && g.status !== 'live';
+    var actions = stores(g);
     if (pc) actions.push('<a class="btn btn-ghost" href="' + esc(pc) + '"' + ext(pc) + '>' + IC.pc + esc(t('game.pc')) + '</a>');
     if (apk) actions.push('<a class="btn btn-ghost" href="' + esc(apk) + '"' + ext(apk) + '>' + IC.download + esc(t('game.apk')) + '</a>');
-    if (g.betaOpen !== false && g.status !== 'live') actions.push('<a class="btn btn-gold" href="' + esc(betaLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a>');
+    if (beta) actions.unshift('<a class="btn btn-gold" href="' + esc(betaLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a>');
 
     var links = [];
     links.push(safeUrl(g.privacyUrl) ? '<li><a href="' + esc(safeUrl(g.privacyUrl)) + '"' + ext(g.privacyUrl) + '>' + esc(t('game.privacy')) + '</a></li>' : '<li class="off">' + esc(t('game.privacySoon')) + '</li>');
@@ -297,50 +423,46 @@
     if (safeUrl(g.deleteUrl)) links.push('<li><a href="' + esc(safeUrl(g.deleteUrl)) + '" target="_blank" rel="noopener">' + esc(t('game.delete')) + '</a></li>');
     links.push('<li><a href="' + esc(bugLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.bug')) + '</a></li>');
 
-    var facts = arr(g.facts).map(function (f) { return '<dt>' + esc(L(f.k)) + '</dt><dd>' + esc(L(f.v)) + '</dd>'; }).join('');
-    if (g.version && !/Sürüm|Version/.test(facts)) facts += '<dt>' + esc(t('game.version')) + '</dt><dd>' + esc(g.version) + '</dd>';
+    function fact(k, v) { return '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>'; }
+    var facts = arr(g.facts).map(function (f) { return fact(L(f.k), L(f.v)); }).join('');
+    if (g.version && !/Sürüm|Version/.test(facts)) facts += fact(t('game.version'), g.version);
     var yt = ytId(g.trailer);
     var log = arr(g.changelog).slice().sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : -1; });
-    var portrait = false;
-    if (g.shotsLayout) portrait = g.shotsLayout === 'portrait';
+    var portrait = g.shotsLayout === 'portrait';
 
     root.innerHTML =
-      '<section class="game-hero"><div class="key-art">' + imgTag(L(g.hero) || L(g.cover), L(g.name), ' fetchpriority="high" width="1672" height="941"') +
-        (g.artNote ? '<span class="art-note">' + esc(L(g.artNote)) + '</span>' : '') + '</div>' +
-        '<div class="game-hero-in">' +
-        '<nav class="crumbs" aria-label="breadcrumb"><a href="index.html">' + esc(t('nav.home')) + '</a><span>/</span><a href="oyunlar.html">' + esc(t('nav.ourGames')) + '</a><span>/</span><span>' + esc(L(g.name)) + '</span></nav>' +
-        '<div class="game-id">' + (safeUrl(g.icon) ? imgTag(g.icon, '', ' class="app-icon" width="96" height="96"') : '') +
-          '<div><span class="genre">' + esc(L(g.genre)) + '</span><h1>' + esc(L(g.name)) + '</h1>' + (g.altName ? '<p class="alt">' + esc(L(g.altName)) + '</p>' : '') + '</div></div>' +
-        '<div class="slide-meta">' + badge(g.status) + platforms(g) + '</div>' +
+      '<section' + fieldAttr(g, 'hero') + '><div class="wrap hero-in"><div class="hero-text">' +
+        '<nav class="crumbs" aria-label="breadcrumb"><a href="index.html">' + esc(t('nav.home')) + '</a><span>/</span><a href="oyunlar.html">' + esc(t('nav.ourGames')) + '</a></nav>' +
+        '<div class="hero-id">' + (safeUrl(g.icon) ? imgTag(g.icon, '', ' class="app-icon" width="68" height="68"') : '') + meta(g) + '</div>' +
+        '<h1>' + esc(L(g.name)) + '</h1>' + (g.altName ? '<p class="alt">' + esc(L(g.altName)) + '</p>' : '') +
         '<p class="lead">' + esc(L(g.tagline)) + '</p>' +
-        '<div class="btn-row">' + actions.join('') + '</div>' +
-      '</div></section>' +
+        '<div class="btn-row" id="get">' + actions.join('') + '</div>' +
+        (g.progress ? '<p class="hero-note">' + esc(L(g.progress)) + '</p>' : '') +
+      '</div>' + heroArt(g) + '</div></section>' +
 
-      '<section class="wrap section"><div class="game-layout">' +
-        '<div>' +
-          '<div class="reveal"><span class="eyebrow">' + esc(t('game.about')) + '</span><p class="big-text">' + esc(L(g.description)) + '</p>' +
-            (g.progress ? '<p class="muted">' + esc(L(g.progress)) + '</p>' : '') + '</div>' +
-          (yt ? '<div class="reveal" style="margin-top:48px"><span class="eyebrow">' + esc(t('game.trailer')) + '</span><div class="trailer"><button type="button" data-yt="' + yt + '" style="--poster:url(&quot;https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg&quot;)" aria-label="' + esc(t('game.trailerPlay')) + '"><span></span></button></div></div>' : '') +
+      (shots.length ? '<section class="screens section"><div class="wrap sec-head"><h2>' + esc(t('game.screensTitle')) + '</h2></div>' +
+        '<div class="gallery ' + (portrait ? 'portrait' : 'landscape') + '">' + shots.map(function (s, i) { return '<button class="shot" type="button" data-i="' + i + '">' + imgTag(s, L(g.name) + ' — ' + t('game.screens') + ' ' + (i + 1), ' loading="lazy"') + '</button>'; }).join('') + '</div>' +
+        (g.screenshotNote ? '<div class="wrap"><p class="note">' + esc(L(g.screenshotNote)) + '</p></div>' : '') + '</section>' : '') +
+
+      '<section class="wrap section"><div class="game-layout"><div>' +
+          '<h2>' + esc(t('game.about')) + '</h2><p class="big-text">' + esc(L(g.description)) + '</p>' +
+          (shots.length ? '' : '<p class="muted">' + esc(t('card.noShots')) + '</p>') +
+          (yt ? '<h2 style="margin-top:48px">' + esc(t('game.trailer')) + '</h2><div class="trailer"><button type="button" data-yt="' + yt + '" style="--poster:url(&quot;https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg&quot;)" aria-label="' + esc(t('game.trailerPlay')) + '"><span></span></button></div>' : '') +
+          (arr(g.features).length ? '<h2 class="features-title">' + esc(t('game.featuresTitle')) + '</h2><div class="features">' +
+            arr(g.features).map(function (f) { return '<div class="feature"><span class="f-icon" aria-hidden="true">' + icon3d(f.icon) + '</span><h3>' + esc(L(f.title)) + '</h3><p>' + esc(L(f.text)) + '</p></div>'; }).join('') + '</div>' : '') +
         '</div>' +
-        '<aside class="panel reveal"><h3>' + esc(t('game.info')) + '</h3><dl>' + facts + '</dl>' +
+        '<aside class="panel"><h3>' + esc(t('game.info')) + '</h3><dl>' + (L(g.genre) ? '<div><dt>' + esc(t('game.genre')) + '</dt><dd>' + esc(L(g.genre)) + '</dd></div>' : '') + facts + '</dl>' +
           (L(g.requirements) ? '<h3>' + esc(t('game.req')) + '</h3><p class="req">' + esc(L(g.requirements)) + '</p>' : '') +
           '<h3>' + esc(t('game.links')) + '</h3><ul class="links">' + links.join('') + '</ul></aside>' +
       '</div></section>' +
 
-      (arr(g.features).length ? '<section class="wrap section tight"><div class="sec-head reveal"><div><span class="eyebrow">' + esc(t('game.features')) + '</span><h2>' + esc(t('game.featuresTitle')) + '</h2></div></div><div class="features">' +
-        arr(g.features).map(function (f) { return '<div class="feature reveal"><span class="f-icon" aria-hidden="true">' + esc(f.icon || '★') + '</span><h3>' + esc(L(f.title)) + '</h3><p>' + esc(L(f.text)) + '</p></div>'; }).join('') + '</div></section>' : '') +
-
-      '<section class="wrap section tight"><div class="sec-head reveal"><div><span class="eyebrow">' + esc(t('game.screens')) + '</span><h2>' + esc(t('game.screensTitle')) + '</h2></div></div>' +
-        (shots.length ? '<div class="gallery ' + (portrait ? 'portrait' : 'landscape') + ' reveal">' + shots.map(function (s, i) { return '<button class="shot" type="button" data-i="' + i + '">' + imgTag(s, L(g.name) + ' ' + (i + 1), ' loading="lazy"') + '</button>'; }).join('') + '</div>' : '<p class="empty">' + esc(t('card.noShots')) + '</p>') +
-        (g.screenshotNote ? '<p class="note">' + esc(L(g.screenshotNote)) + '</p>' : '') +
-      '</section>' +
-
-      (log.length ? '<section class="wrap section tight"><div class="two-col"><div class="reveal"><span class="eyebrow">' + esc(t('game.changelog')) + '</span><h2>' + esc(t('game.changelogTitle')) + '</h2></div><ol class="timeline reveal">' +
+      (log.length ? '<section class="wrap section"><div class="two-col"><h2>' + esc(t('game.changelogTitle')) + '</h2><ol class="timeline">' +
         log.map(function (c) { return '<li><b>' + esc(c.version || '') + '</b><time datetime="' + esc(c.date || '') + '">' + esc(fmtDate(c.date)) + '</time><p>' + esc(L(c.text)) + '</p></li>'; }).join('') + '</ol></div></section>' : '') +
 
-      '<section class="wrap section tight"><div class="cta-band reveal"><div><h2>' + esc(g.status === 'live' ? t('game.supportBox') : t('game.betaBox')) + '</h2><p>' + esc(g.status === 'live' ? t('game.supportBoxText') : t('game.betaBoxText')) + '</p></div>' +
-        '<div class="btn-row">' + (g.status !== 'live' && g.betaOpen !== false ? '<a class="btn btn-gold" href="' + esc(betaLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a>' : '') +
-        '<a class="btn btn-ghost" href="iletisim.html#destek">' + esc(t('nav.support')) + '</a></div></div></section>';
+      '<section class="wrap section"><div class="cta-band"><div><h2>' + esc(g.status === 'live' ? t('game.supportBox') : t('game.betaBox')) + '</h2><p>' + esc(g.status === 'live' ? t('game.supportBoxText') : t('game.betaBoxText')) + '</p></div>' +
+        '<div class="btn-row">' + (beta ? '<a class="btn btn-gold" href="' + esc(betaLink(g)) + '" target="_blank" rel="noopener">' + esc(t('game.beta')) + '</a>' : '') +
+        '<a class="btn ' + (beta ? 'btn-ghost' : 'btn-gold') + '" href="iletisim.html#destek">' + esc(t('nav.support')) + '</a></div></div></section>';
+    getBar(g);
 
     var all = $all('.shot', root);
     all.forEach(function (b) { b.addEventListener('click', function () { openLightbox(shots, +b.getAttribute('data-i')); }); });
@@ -351,6 +473,17 @@
       f.title = L(g.name) + ' — ' + t('game.trailer'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
       tb.replaceWith(f);
     });
+  }
+  /** Telefonda: mağaza düğmeleri ekrandan çıkınca alttaki indirme çubuğu görünür (telefonun kendi mağazası). */
+  var barIO = null;
+  function getBar(g) {
+    var old = $('.get-bar'); if (old) old.remove(); if (barIO) barIO.disconnect(); document.body.classList.remove('has-get-bar');
+    var apple = isApple(), url = safeUrl(apple ? g.appStoreUrl : g.playUrl), get = $('#get');
+    if (g.status !== 'live' || !url || !get || !('IntersectionObserver' in window) || !(apple || /Android/i.test(navigator.userAgent))) return;
+    var b = document.createElement('div'); b.className = 'get-bar';
+    b.innerHTML = imgTag(g.icon, '', ' width="46" height="46"') + '<b>' + esc(L(g.name)) + '</b><a class="btn btn-dark btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + (apple ? IC.ios + 'App Store' : IC.play + 'Google Play') + '</a>';
+    document.body.appendChild(b); document.body.classList.add('has-get-bar');
+    barIO = new IntersectionObserver(function (es) { b.classList.toggle('on', !es[0].isIntersecting && es[0].boundingClientRect.top < 0); }); barIO.observe(get);
   }
 
   function openLightbox(list, i) {
@@ -392,30 +525,16 @@
     $all('[data-href="mail"]').forEach(function (a) { a.href = 'mailto:' + S().email; });
   }
 
-  /* ---------- reveal + transitions ---------- */
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 }) : null;
-  function setupReveal() { $all('.reveal:not(.in)').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
-  function setupTransitions() {
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
-      var href = a.getAttribute('href'); if (!href || href.charAt(0) === '#' || /^(mailto:|https?:)/i.test(href)) return;
-      var u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      e.preventDefault(); document.body.classList.add('leaving'); setTimeout(function () { location.href = a.href; }, 170);
-    });
-    window.addEventListener('pageshow', function () { document.body.classList.remove('leaving'); });
-  }
-
   function renderAll(quiet) {
     var y = window.scrollY;
     applyStatic(); renderHeader(); renderFooter(); renderHome(); renderLists(); renderGame(); renderLegacy();
-    if (quiet) { $all('.reveal').forEach(function (el) { el.classList.add('in'); }); window.scrollTo(0, y); }
-    setupReveal(); resolveMedia(document); onScroll();
+    $all('[data-icon3d]').forEach(function (el) { el.innerHTML = icon3d(el.getAttribute('data-icon3d')); });
+    if (quiet) window.scrollTo(0, y);
+    $all('[data-world]').forEach(setupEkran); $all('[data-world]:not([data-wait])').forEach(setupWorld); resolveMedia(document);
   }
   document.addEventListener('DOMContentLoaded', function () {
-    loadRemote(); renderAll(); setupTransitions();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    loadRemote(); renderAll();
+    /* Tarayıcının geri tuşuyla dönünce açık kalan menüyü kapat */
+    window.addEventListener('pageshow', function () { document.body.style.overflow = ''; });
   });
 })();
