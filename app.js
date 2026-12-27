@@ -93,8 +93,15 @@
   }
 
   function S() { return DATA.site; }
-  function G() { return DATA.games.slice().sort(function (a, b) { return (a.order || 99) - (b.order || 99); }); }
-  function N() { return DATA.news.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }); }
+  function sade(g) { // Berber Patronu sayfasında sürüm ve güncelleme yazısı olmaz
+    if (g.id !== 'barber-boss') return g;
+    var o = {}; for (var k in g) o[k] = g[k];
+    if (/0\.4/.test(JSON.stringify(g.progress || ''))) o.progress = { tr: "Google Play ve App Store'da yayında.", en: 'Out now on Google Play and the App Store.' };
+    o.facts = arr(g.facts).filter(function (f) { return !f.k || f.k.en !== 'Version'; }); o.version = ''; o.changelog = []; return o;
+  }
+  function G() { return DATA.games.map(sade).sort(function (a, b) { return (a.order || 99) - (b.order || 99); }); }
+  var ESKI_HABER = ['n-bb03', 'n1', 'n3']; // eski sürüm haberleri sitede gösterilmez
+  function N() { return DATA.news.filter(function (n) { return ESKI_HABER.indexOf(n.id) < 0; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }); }
   function gameById(id) { var g = G(); for (var i = 0; i < g.length; i++) if (g[i].id === id) return g[i]; return null; }
   function bugLink(g) { return S().bugForm + (g ? '?usp=pp_url&' + S().bugGameEntry + '=' + encodeURIComponent(g.formName || L(g.name)) : ''); }
   function betaLink(g) { return S().betaForm + (g ? '?usp=pp_url&' + S().betaGameEntry + '=' + encodeURIComponent(g.formName || L(g.name)) : ''); }
