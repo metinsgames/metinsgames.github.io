@@ -74,7 +74,9 @@
     var site = {}; var k;
     for (k in window.SITE) site[k] = window.SITE[k];
     for (k in d.site) if (typeof d.site[k] === 'string' || typeof d.site[k] === 'number') site[k] = d.site[k];
-    DATA = { site: site, games: d.games.filter(function (g) { return g && g.id && g.published !== false; }), news: d.news.filter(function (n) { return n && n.published !== false; }) };
+    /* data.js'te 'siteden' işaretli oyun panel verisinde henüz yoksa yine görünür; panele eklenince panelinki geçerlidir */
+    var ek = (window.GAMES || []).filter(function (g) { return g.siteden && !d.games.some(function (x) { return x && x.id === g.id; }); });
+    DATA = { site: site, games: d.games.concat(ek).filter(function (g) { return g && g.id && g.published !== false; }), news: d.news.filter(function (n) { return n && n.published !== false; }) };
   }
   function loadRemote() {
     try {
@@ -186,7 +188,7 @@
   };
   var FRAMES = 27, SWING = 26; /* kare sayısı ve iki yana dönüş açısı */
   function worldOf(g) { return g && Object.prototype.hasOwnProperty.call(WORLDS, g.id) ? WORLDS[g.id] : null; }
-  function fieldAttr(g, cls) { var w = worldOf(g) || { field: '#2b1963', dark: true }; return ' class="' + cls + ' field' + (w.dark ? ' field-dark' : '') + (w.krom ? ' krom' : '') + (w.perde ? ' krom-perde' : '') + '" style="--field:' + w.field + (w.krom ? ';--zemin:url(assets/3d/' + g.id + '-zemin.webp);--zemin-s:url(assets/3d/' + g.id + '-zemin-s.webp)' : '') + '"'; }
+  function fieldAttr(g, cls) { var w = worldOf(g) || (/^#[0-9a-f]{6}$/i.test(g && g.field || '') ? { field: g.field } : { field: '#2b1963', dark: true }); return ' class="' + cls + ' field' + (w.dark ? ' field-dark' : '') + (w.krom ? ' krom' : '') + (w.perde ? ' krom-perde' : '') + '" style="--field:' + w.field + (w.krom ? ';--zemin:url(assets/3d/' + g.id + '-zemin.webp);--zemin-s:url(assets/3d/' + g.id + '-zemin-s.webp)' : '') + '"'; }
   function worldImg(g, sizes, big, wait) {
     var f = 'assets/3d/' + g.id + (big && worldOf(g).krom ? '-d-' : '-');
     var html = '<img src="' + f + '800.webp" srcset="' + f + '800.webp 800w, ' + f + '1600.webp 1600w" sizes="' + sizes + '" width="1600" height="1504" alt="' + (big ? esc(L(g.name) + ' — ' + t('world.alt')) : '') + '"' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' draggable="false">';

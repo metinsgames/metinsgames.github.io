@@ -979,6 +979,77 @@ window.GAMES = [
   "deleteUrl": "oyna-arkadas-hesap-silme.html",
   "betaOpen": true,
   "shotsLayout": "portrait"
+ },
+ {
+  "id": "ciftlik-kasabasi",
+  "page": "ciftlik-kasabasi.html",
+  "order": 6,
+  "published": true,
+  "siteden": true,
+  "field": "#a9dd72",
+  "formName": "Çiftlik Kasabası",
+  "name": {
+   "tr": "Çiftlik Kasabası",
+   "en": "Çiftlik Kasabası"
+  },
+  "altName": {
+   "tr": "",
+   "en": ""
+  },
+  "status": "soon",
+  "platforms": [
+   "android",
+   "ios"
+  ],
+  "progress": {
+   "tr": "Yakında Google Play ve App Store'da.",
+   "en": "Coming soon to Google Play and the App Store."
+  },
+  "genre": {
+   "tr": "Çiftlik oyunu",
+   "en": "Farm game"
+  },
+  "icon": "assets/img/ck-icon.webp",
+  "cover": {
+   "tr": "assets/img/kv-ciftlik-kasabasi-960.webp",
+   "en": "assets/img/kv-ciftlik-kasabasi-960.webp"
+  },
+  "hero": {
+   "tr": "assets/img/kv-ciftlik-kasabasi.webp",
+   "en": "assets/img/kv-ciftlik-kasabasi.webp"
+  },
+  "tagline": {
+   "tr": "Kasabanın çiftliği sende. Ek, biç, pişir, kamyonla gönder!",
+   "en": "The town's farm is yours. Plant, harvest, bake and send the truck!"
+  },
+  "description": {
+   "tr": "Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Çiftliğin büyüdükçe kasaba da canlanır.",
+   "en": "Plant wheat, mill flour, bake bread and send it off by truck. As your farm grows, the town comes alive."
+  },
+  "features": [],
+  "facts": [
+   {
+    "k": {
+     "tr": "Fiyat",
+     "en": "Price"
+    },
+    "v": {
+     "tr": "Ücretsiz (isteğe bağlı satın almalar)",
+     "en": "Free (optional purchases)"
+    }
+   },
+   {
+    "k": {
+     "tr": "Dil",
+     "en": "Languages"
+    },
+    "v": {
+     "tr": "10 dil",
+     "en": "10 languages"
+    }
+   }
+  ],
+  "privacyUrl": "https://metinsgames.github.io/ciftlik-kasabasi-gizlilik.html"
  }
 ];
 window.NEWS = [
