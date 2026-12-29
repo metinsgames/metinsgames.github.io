@@ -1026,8 +1026,99 @@ window.GAMES = [
    "tr": "Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Çiftliğin büyüdükçe kasaba da canlanır.",
    "en": "Plant wheat, mill flour, bake bread and send it off by truck. As your farm grows, the town comes alive."
   },
-  "features": [],
+  "betaOpen": false,
+  "features": [
+   {
+    "icon": "🚜",
+    "title": {
+     "tr": "Ek ve biç",
+     "en": "Plant and harvest"
+    },
+    "text": {
+     "tr": "10 tarla ürünü ve 6 meyve ağacı. Parmağını sürükle, bütün tarlayı bir kerede ek ya da biç.",
+     "en": "10 crops and 6 fruit trees. Drag your finger to plant or harvest the whole field at once."
+    }
+   },
+   {
+    "icon": "🐄",
+    "title": {
+     "tr": "Hayvanlarına bak",
+     "en": "Look after your animals"
+    },
+    "text": {
+     "tr": "Tavuk, inek, koyun, keçi ve arı. Yemlerini sen üretirsin; onlar da yumurta, süt, yün ve bal verir.",
+     "en": "Chickens, cows, sheep, goats and bees. You make their feed; they give eggs, milk, wool and honey."
+    }
+   },
+   {
+    "icon": "🏡",
+    "title": {
+     "tr": "Üret",
+     "en": "Make goods"
+    },
+    "text": {
+     "tr": "7 üretim binasında 25 tarif: un, ekmek, peynir, reçel, kazak ve daha fazlası.",
+     "en": "25 recipes in 7 workshops: flour, bread, cheese, jam, sweaters and more."
+    }
+   },
+   {
+    "icon": "📋",
+    "title": {
+     "tr": "Siparişleri gönder",
+     "en": "Send the orders"
+    },
+    "text": {
+     "tr": "Kasabalının istediğini hazırla, kamyona yükle, altın ve deneyim kazan.",
+     "en": "Prepare what the townspeople want, load the truck, earn coins and experience."
+    }
+   },
+   {
+    "icon": "🏪",
+    "title": {
+     "tr": "Tezgâhını kur",
+     "en": "Set up your stall"
+    },
+    "text": {
+     "tr": "Ürününü tezgâha koy, fiyatını sen seç. Köylüler yoldan geçerken uğrayıp alır.",
+     "en": "Put your goods on the stall and pick the price. Villagers stop by and buy."
+    }
+   },
+   {
+    "icon": "🤝",
+    "title": {
+     "tr": "Komşuna uğra",
+     "en": "Visit the neighbours"
+    },
+    "text": {
+     "tr": "Köydeki karakterlerin çiftliklerini gez, tarlalarını sula, ödülünü al.",
+     "en": "Walk around the villagers' farms, water their fields and get a reward."
+    }
+   }
+  ],
+  "screenshots": [
+   "assets/img/st-ck-1.webp",
+   "assets/img/st-ck-2.webp",
+   "assets/img/st-ck-3.webp",
+   "assets/img/st-ck-4.webp",
+   "assets/img/st-ck-5.webp",
+   "assets/img/st-ck-6.webp",
+   "assets/img/st-ck-7.webp"
+  ],
+  "screenshotNote": {
+   "tr": "Görüntüler oyunun gerçek ekranlarıdır; tanıtım için çerçeve ve başlık eklenmiştir.",
+   "en": "All screens are real in-game footage, framed for presentation."
+  },
   "facts": [
+   {
+    "k": {
+     "tr": "Platform",
+     "en": "Platform"
+    },
+    "v": {
+     "tr": "Android ve iPhone",
+     "en": "Android and iPhone"
+    }
+   },
    {
     "k": {
      "tr": "Fiyat",
@@ -1040,6 +1131,16 @@ window.GAMES = [
    },
    {
     "k": {
+     "tr": "Reklam",
+     "en": "Ads"
+    },
+    "v": {
+     "tr": "Yalnızca istersen izlersin",
+     "en": "Only if you choose to watch"
+    }
+   },
+   {
+    "k": {
      "tr": "Dil",
      "en": "Languages"
     },
@@ -1047,9 +1148,24 @@ window.GAMES = [
      "tr": "10 dil",
      "en": "10 languages"
     }
+   },
+   {
+    "k": {
+     "tr": "Seviye",
+     "en": "Levels"
+    },
+    "v": {
+     "tr": "50",
+     "en": "50"
+    }
    }
   ],
-  "privacyUrl": "https://metinsgames.github.io/ciftlik-kasabasi-gizlilik.html"
+  "requirements": {
+   "tr": "Android 7.1 veya üzeri\niPhone: iOS 15 veya üzeri",
+   "en": "Android 7.1 or newer\niPhone: iOS 15 or newer"
+  },
+  "privacyUrl": "ciftlik-kasabasi-gizlilik.html",
+  "termsUrl": "ciftlik-kasabasi-kosullar.html"
  }
 ];
 window.NEWS = [

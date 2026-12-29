@@ -3,105 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; connect-src 'self' https://firestore.googleapis.com; frame-src https://docs.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Çiftlik Kasabası — METINS GAMES</title>
-<meta name="description" content="Çiftlik Kasabası: ek, biç, üret ve kasabanı büyüt. Ücretsiz çiftlik oyunu, yakında Google Play ve App Store'da.">
+<meta name="description" content="Ek, biç, üret ve kasabanı büyüt. Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Ücretsiz çiftlik oyunu, yakında Google Play ve App Store'da.">
 <link rel="canonical" href="https://metinsgames.github.io/ciftlik-kasabasi.html">
-<meta name="theme-color" content="#2a9c8f">
-<link rel="icon" href="assets/ck/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/ck/icon-192.png">
+<meta name="theme-color" content="#a9dd72">
+<link rel="icon" href="assets/img/brand-64.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/brand-192.png">
 <meta property="og:site_name" content="METINS GAMES">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Çiftlik Kasabası">
-<meta property="og:description" content="Ek, biç, üret ve kasabanı büyüt. Ücretsiz çiftlik oyunu.">
+<meta property="og:type" content="video.game">
+<meta property="og:title" content="Çiftlik Kasabası — METINS GAMES">
+<meta property="og:description" content="Ek, biç, üret ve kasabanı büyüt. Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Ücretsiz çiftlik oyunu, yakında Google Play ve App Store'da.">
 <meta property="og:url" content="https://metinsgames.github.io/ciftlik-kasabasi.html">
 <meta property="og:image" content="https://metinsgames.github.io/og-ciftlik-kasabasi.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="assets/ck/Baloo2-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="ciftlik-kasabasi.css">
-<script defer src="ciftlik-kasabasi.js"></script>
+<meta name="twitter:title" content="Çiftlik Kasabası — METINS GAMES">
+<meta name="twitter:description" content="Ek, biç, üret ve kasabanı büyüt. Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Ücretsiz çiftlik oyunu, yakında Google Play ve App Store'da.">
+<meta name="twitter:image" content="https://metinsgames.github.io/og-ciftlik-kasabasi.jpg">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261227">
+<script defer src="data.js?v=20261229"></script>
+<script defer src="i18n.js?v=20261227"></script>
+<script defer src="app.js?v=20261227b"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Çiftlik Kasabası","description":"Ek, biç, üret ve kasabanı büyüt. Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Ücretsiz çiftlik oyunu, yakında Google Play ve App Store'da.","genre":"Çiftlik oyunu","url":"https://metinsgames.github.io/ciftlik-kasabasi.html","image":"https://metinsgames.github.io/og-ciftlik-kasabasi.jpg","inLanguage":["tr","en","de","es","fr","pt","it","ru","pl","id"],"gamePlatform":["Android","iOS"],"applicationCategory":"Game","publisher":{"@type":"Organization","name":"METINS GAMES","url":"https://metinsgames.github.io/"}}</script>
 </head>
-<!-- data-play: put the Google Play address here on release day; empty = "coming soon" -->
-<body data-play="">
-<header class="bar">
-  <a href="index.html" class="studio">METINS GAMES</a>
-  <button type="button" id="lang" aria-label="English">EN</button>
-</header>
-<main>
-  <section class="hero">
-    <div class="cover"><img src="assets/ck/kapak.jpg" width="1600" height="781" alt="Kasaba yolu, taş fırın, değirmen, kırmızı kamyon ve tavuklar"><img class="name" src="assets/ck/logo.png" width="1600" height="760" alt="Çiftlik Kasabası"></div>
-    <div class="sign">
-      <h1 data-tr="Kasabanın çiftliği sende." data-en="The town's farm is yours.">Kasabanın çiftliği sende.</h1>
-      <p data-tr="Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Çiftliğin büyüdükçe kasaba da canlanır." data-en="Sow the wheat, mill the flour, bake the bread and send it off by truck. As your farm grows, the town comes to life.">Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Çiftliğin büyüdükçe kasaba da canlanır.</p>
-      <a class="get" id="get" aria-disabled="true"><span data-tr="Yakında Google Play ve App Store'da" data-en="Coming soon to Google Play and the App Store">Yakında Google Play ve App Store'da</span></a>
-      <small data-tr="Ücretsiz. İstersen oyun içi satın alma ve reklam izleme var." data-en="Free to play, with optional purchases and ads.">Ücretsiz. İstersen oyun içi satın alma ve reklam izleme var.</small>
-    </div>
-  </section>
-
-  <section class="chain">
-    <h2 data-tr="Tohumdan siparişe" data-en="From seed to order">Tohumdan siparişe</h2>
-    <ol>
-      <li><img src="assets/ck/item_wheat.png" alt=""><b data-tr="Buğday ek" data-en="Sow wheat">Buğday ek</b><span data-tr="1 dakikada olgunlaşır" data-en="ripe in 1 minute">1 dakikada olgunlaşır</span></li>
-      <li><img src="assets/ck/mill.png" alt=""><b data-tr="Değirmende öğüt" data-en="Mill it">Değirmende öğüt</b><span data-tr="3 buğday, 1 un" data-en="3 wheat, 1 flour">3 buğday, 1 un</span></li>
-      <li><img src="assets/ck/bakery.png" alt=""><b data-tr="Fırında pişir" data-en="Bake it">Fırında pişir</b><span data-tr="2 un, 1 ekmek" data-en="2 flour, 1 bread">2 un, 1 ekmek</span></li>
-      <li><img src="assets/ck/item_bread.png" alt=""><b data-tr="Ekmeğin hazır" data-en="Fresh bread">Ekmeğin hazır</b><span data-tr="sat ya da siparişe ayır" data-en="sell it or keep it">sat ya da siparişe ayır</span></li>
-      <li><img src="assets/ck/truck.png" alt=""><b data-tr="Kamyonla gönder" data-en="Send the truck">Kamyonla gönder</b><span data-tr="altın ve deneyim kazan" data-en="earn coins and experience">altın ve deneyim kazan</span></li>
-    </ol>
-  </section>
-
-  <section class="rows">
-    <article>
-      <img src="assets/ck/hayvanlar.jpg" width="1280" height="706" loading="lazy" alt="Oyundan: koyun, inek ve tavuk ağılları">
-      <div><h2 data-tr="Ağıllar dolsun" data-en="Fill the pens">Ağıllar dolsun</h2>
-      <p data-tr="Tavuk, inek, koyun, keçi ve arı. Yemlerini kendin üretirsin; onlar da yumurta, süt, yün ve bal verir." data-en="Chickens, cows, sheep, goats and bees. You make their feed; they give eggs, milk, wool and honey.">Tavuk, inek, koyun, keçi ve arı. Yemlerini kendin üretirsin; onlar da yumurta, süt, yün ve bal verir.</p></div>
-    </article>
-    <article>
-      <img src="assets/ck/siparis.jpg" width="1280" height="706" loading="lazy" alt="Oyundan: sipariş tahtası">
-      <div><h2 data-tr="Kasaba senden ister" data-en="The town needs you">Kasaba senden ister</h2>
-      <p data-tr="Mert portakal, Elif reçel bekliyor. Siparişi tamamla, kamyona yükle, karşılığını al." data-en="Mert wants oranges, Elif is waiting for jam. Fill the order, load the truck, get paid.">Mert portakal, Elif reçel bekliyor. Siparişi tamamla, kamyona yükle, karşılığını al.</p></div>
-    </article>
-    <article>
-      <img src="assets/ck/pazar.jpg" width="1280" height="706" loading="lazy" alt="Oyundan: pazar tezgâhı">
-      <div><h2 data-tr="Tezgâhını kur" data-en="Set up your stall">Tezgâhını kur</h2>
-      <p data-tr="Ürününü tezgâha koy, fiyatını sen seç. Köylüler yoldan geçerken uğrayıp alır." data-en="Put your goods on the stall and pick the price. Villagers stop by and buy.">Ürününü tezgâha koy, fiyatını sen seç. Köylüler yoldan geçerken uğrayıp alır.</p></div>
-    </article>
-    <article>
-      <img src="assets/ck/komsu.jpg" width="1280" height="706" loading="lazy" alt="Oyundan: Elif'in çiftliğini ziyaret">
-      <div><h2 data-tr="Komşuna uğra" data-en="Visit the neighbours">Komşuna uğra</h2>
-      <p data-tr="Köydeki karakterlerin çiftliklerini gez, tarlalarını sula, ödülünü al." data-en="Walk around the villagers' farms, water their fields and get a reward.">Köydeki karakterlerin çiftliklerini gez, tarlalarını sula, ödülünü al.</p></div>
-    </article>
-  </section>
-
-  <section class="facts">
-    <dl>
-      <div><dt>10</dt><dd data-tr="tarla ürünü" data-en="crops">tarla ürünü</dd></div>
-      <div><dt>6</dt><dd data-tr="meyve ağacı" data-en="fruit trees">meyve ağacı</dd></div>
-      <div><dt>7</dt><dd data-tr="üretim binası" data-en="workshops">üretim binası</dd></div>
-      <div><dt>25</dt><dd data-tr="tarif" data-en="recipes">tarif</dd></div>
-      <div><dt>50</dt><dd data-tr="seviye" data-en="levels">seviye</dd></div>
-    </dl>
-  </section>
-
-  <section class="ask">
-    <h2 data-tr="Merak edilenler" data-en="Good to know">Merak edilenler</h2>
-    <details><summary data-tr="Oyun ücretli mi?" data-en="Does it cost anything?">Oyun ücretli mi?</summary><p data-tr="Hayır. Bütün çiftlik ücretsiz oynanır. Elmas ve altın paketleri isteğe bağlıdır." data-en="No. The whole farm can be played for free. Gem and coin packs are optional.">Hayır. Bütün çiftlik ücretsiz oynanır. Elmas ve altın paketleri isteğe bağlıdır.</p></details>
-    <details><summary data-tr="Zorunlu reklam var mı?" data-en="Are there forced ads?">Zorunlu reklam var mı?</summary><p data-tr="Yok. Reklamı yalnızca sen istersen izlersin; ürünün daha çabuk biter ya da ödülün artar." data-en="No. You only watch an ad if you choose to, to finish something sooner or raise a reward.">Yok. Reklamı yalnızca sen istersen izlersin; ürünün daha çabuk biter ya da ödülün artar.</p></details>
-    <details><summary data-tr="Hesap açmam gerekir mi?" data-en="Do I need an account?">Hesap açmam gerekir mi?</summary><p data-tr="Hayır. İndir ve başla. Çiftliğin telefonunda saklanır. Ayarlar'daki Çiftliğini koru bölümünden giriş yaparsan bulutta da durur; giriş yapmadan oyunu silersen kaydını kaybedebilirsin." data-en="No. Install and start. Your farm is kept on your phone. If you sign in under Settings, Protect your farm, it is kept in the cloud too; without that, you may lose it when you uninstall the game.">Hayır. İndir ve başla. Çiftliğin telefonunda saklanır. Ayarlar'daki Çiftliğini koru bölümünden giriş yaparsan bulutta da durur; giriş yapmadan oyunu silersen kaydını kaybedebilirsin.</p></details>
-    <details><summary data-tr="Hangi diller var?" data-en="Which languages are there?">Hangi diller var?</summary><p data-tr="Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Portekizce, İtalyanca, Rusça, Lehçe ve Endonezce." data-en="Turkish, English, German, Spanish, French, Portuguese, Italian, Russian, Polish and Indonesian.">Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Portekizce, İtalyanca, Rusça, Lehçe ve Endonezce.</p></details>
-    <details><summary data-tr="Hangi telefonlarda çalışır?" data-en="Which phones does it run on?">Hangi telefonlarda çalışır?</summary><p data-tr="Android 7.1 ve üzeri telefon ve tabletlerde, iOS 15 ve üzeri iPhone'larda." data-en="Android 7.1 or newer, phones and tablets; iPhone with iOS 15 or newer.">Android 7.1 ve üzeri telefon ve tabletlerde, iOS 15 ve üzeri iPhone'larda.</p></details>
-  </section>
+<body data-page="games" data-hero data-title-tr="Çiftlik Kasabası — METINS GAMES" data-title-en="Çiftlik Kasabası — METINS GAMES">
+<header id="site-header"></header>
+<main id="main">
+<div id="game-page" data-game="ciftlik-kasabasi"><noscript><section class="page-head"><div class="wrap"><h1>Çiftlik Kasabası</h1><p>Ek, biç, üret ve kasabanı büyüt. Buğdayı ek, ununu öğüt, ekmeğini pişir, kamyonla gönder. Ücretsiz çiftlik oyunu, yakında Google Play ve App Store'da.</p></div></section></noscript></div>
 </main>
-<footer>
-  <img src="assets/ck/icon-192.png" width="72" height="72" alt="">
-  <nav>
-    <a href="ciftlik-kasabasi-gizlilik.html" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
-    <a href="ciftlik-kasabasi-kosullar.html" data-tr="Koşullar" data-en="Terms">Koşullar</a>
-    <a href="mailto:catalbasmetins@gmail.com" data-tr="Destek" data-en="Support">Destek</a>
-  </nav>
-  <p>© 2026 METINS GAMES</p>
-</footer>
+<footer id="site-footer"></footer>
 </body>
 </html>
