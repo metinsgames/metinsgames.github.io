@@ -622,8 +622,8 @@ window.GAMES = [
   "published": true,
   "formName": "ANGRY COACH",
   "name": {
-   "tr": "ANGRY COACH",
-   "en": "ANGRY COACH"
+   "tr": "Öfkeli Antrenör",
+   "en": "Öfkeli Antrenör"
   },
   "altName": {
    "tr": "Teknik Direktör Simülatörü",
@@ -631,34 +631,34 @@ window.GAMES = [
   },
   "status": "dev",
   "platforms": [
-   "pc",
-   "android"
+   "android",
+   "ios"
   ],
   "progress": {
-   "tr": "Geliştirme aşamasında: maç motoru, teknik direktör etkileşimleri ve kariyer modu PC'de test ediliyor.",
-   "en": "In development: the match engine, coach interactions and career mode are being tested on PC."
+   "tr": "Yayına hazırlanıyor: Android ve iPhone için deneme sürümü yakında.",
+   "en": "Getting ready for release: a test version for Android and iPhone is coming soon."
   },
   "genre": {
    "tr": "Teknik direktör simülasyonu",
    "en": "Football coach simulator"
   },
-  "icon": "assets/img/ac-icon.webp",
-  "logo": "assets/img/ac-logo.webp",
+  "icon": "assets/img/ofk-icon.webp",
+  "logo": "assets/img/ofk-logo.webp",
   "cover": {
-   "tr": "assets/img/kv-angry-coach-960.webp",
-   "en": "assets/img/kv-angry-coach-960.webp"
+   "tr": "assets/img/kv-ofkeli-antrenor-960.webp",
+   "en": "assets/img/kv-ofkeli-antrenor-960.webp"
   },
   "hero": {
-   "tr": "assets/img/kv-angry-coach.webp",
-   "en": "assets/img/kv-angry-coach.webp"
+   "tr": "assets/img/kv-ofkeli-antrenor.webp",
+   "en": "assets/img/kv-ofkeli-antrenor.webp"
   },
   "tagline": {
    "tr": "Saha kenarı senin. Bağır, motive et, taktik ver; maçın kaderini değiştir!",
    "en": "The touchline is yours. Shout, motivate, change tactics and turn the match around!"
   },
   "description": {
-   "tr": "ANGRY COACH'ta teknik direktörü 3D olarak saha kenarında yönetirsin. 22 futbolcu yapay zekâyla oynar; senin bağırışların, motivasyon konuşmaların, taktik ve oyuncu değişikliklerin futbolcuların psikolojisini ve maçın akışını gerçekten değiştirir. Hakemle tartış, rakip hocayla atış, tribünün tepkisini hisset.",
-   "en": "In ANGRY COACH you control the head coach in 3D on the touchline. 22 players are driven by AI, and your shouting, team talks, tactics and substitutions really change the players' psychology and the flow of the match. Argue with the referee, clash with the rival coach and feel the crowd react."
+   "tr": "Öfkeli Antrenör'de teknik direktörü 3D olarak saha kenarında yönetirsin. 22 futbolcu yapay zekâyla oynar; senin bağırışların, motivasyon konuşmaların, taktik ve oyuncu değişikliklerin futbolcuların psikolojisini ve maçın akışını gerçekten değiştirir. Hakemle tartış, rakip hocayla atış, tribünün tepkisini hisset.",
+   "en": "In Öfkeli Antrenör you control the head coach in 3D on the touchline. 22 players are driven by AI, and your shouting, team talks, tactics and substitutions really change the players' psychology and the flow of the match. Argue with the referee, clash with the rival coach and feel the crowd react."
   },
   "features": [
    {
@@ -712,8 +712,8 @@ window.GAMES = [
      "en": "Career mode"
     },
     "text": {
-     "tr": "3 lig, 48 özgün kulüp, transferler, yönetim güveni ve sezon sonu (PC'de test ediliyor).",
-     "en": "3 leagues, 48 original clubs, transfers, board confidence and season end (being tested on PC)."
+     "tr": "3 lig, 48 özgün kulüp, transferler, yönetim güveni ve sezon sonu.",
+     "en": "3 leagues, 48 original clubs, transfers, board confidence and season end."
     }
    },
    {
@@ -757,8 +757,8 @@ window.GAMES = [
      "en": "Platform"
     },
     "v": {
-     "tr": "PC (Windows), Android",
-     "en": "PC (Windows), Android"
+     "tr": "Android, iPhone",
+     "en": "Android, iPhone"
     }
    },
    {
@@ -785,17 +785,17 @@ window.GAMES = [
   "trailer": "",
   "version": "0.1.0",
   "requirements": {
-   "tr": "PC: Windows 10/11, 64 bit\nAndroid: 7.1 veya üzeri, 64 bit (ARM64)",
-   "en": "PC: Windows 10/11, 64-bit\nAndroid: 7.1 or newer, 64-bit (ARM64)"
+   "tr": "Android: 7.1 veya üzeri, 64 bit (ARM64)\niPhone: iOS 15 veya üzeri",
+   "en": "Android: 7.1 or newer, 64-bit (ARM64)\niPhone: iOS 15 or newer"
   },
   "changelog": [],
   "playUrl": null,
   "pcUrl": null,
   "apkUrl": null,
   "website": null,
-  "privacyUrl": null,
-  "termsUrl": "kosullar.html",
-  "supportUrl": null,
+  "privacyUrl": "ofkeli-antrenor-gizlilik.html",
+  "termsUrl": "ofkeli-antrenor-kosullar.html",
+  "supportUrl": "destek.html",
   "betaOpen": true,
   "shotsLayout": "landscape",
   "artNote": {
@@ -1178,8 +1178,8 @@ window.NEWS = [
    "en": "The new METINS GAMES website is live"
   },
   "text": {
-   "tr": "Sitemiz yenilendi: ANGRY COACH ve OYNA ARKADAŞ oyunlarımız da artık burada. Her oyunun kendi tanıtım sayfası, sürüm bilgileri ve beta başvurusu var.",
-   "en": "Our website has been redesigned: ANGRY COACH and OYNA ARKADAŞ are now here too. Every game has its own page, version info and beta sign-up."
+   "tr": "Sitemiz yenilendi: Öfkeli Antrenör ve OYNA ARKADAŞ oyunlarımız da artık burada. Her oyunun kendi tanıtım sayfası, sürüm bilgileri ve beta başvurusu var.",
+   "en": "Our website has been redesigned: Öfkeli Antrenör and OYNA ARKADAŞ are now here too. Every game has its own page, version info and beta sign-up."
   },
   "image": null
  },
